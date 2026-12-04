@@ -185,7 +185,7 @@ body{font-family:var(--body);font-size:21px;line-height:1.2;color:var(--soft)}
 canvas#world{image-rendering:pixelated;image-rendering:crisp-edges}
 .hud{background:none;align-items:center;padding:10px 14px;gap:10px}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--pixel);font-weight:400;font-size:28px;letter-spacing:.18em;color:var(--text)}
-.brand small{font-size:15px;letter-spacing:.16em;color:var(--dim);margin-top:2px}
+.brand small{font-size:15px;letter-spacing:.16em;color:#e8f1ff;margin-top:2px;text-shadow:2px 2px 0 #03060c}
 .brand .vol{width:30px;height:24px;image-rendering:pixelated;flex:none}
 .pods{display:flex;align-items:center;gap:10px}
 .pod{background:var(--panel);border:2px solid var(--edge);box-shadow:0 0 0 2px var(--night);padding:4px 10px;min-width:96px;text-align:right}
@@ -289,7 +289,7 @@ body.drilling .hud .brand{opacity:.4}
 .hud{pointer-events:none}
 /* depth notes in the scene */
 #notes{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
-.note{position:absolute;top:0;font-family:var(--pixel);font-size:16px;line-height:1.05;letter-spacing:.06em;color:rgba(232,241,255,.6);white-space:normal;text-shadow:2px 2px 0 #03060c}
+.note{position:absolute;top:0;font-family:var(--pixel);font-size:16px;line-height:1.05;letter-spacing:.06em;color:rgba(232,241,255,.6);white-space:normal;text-wrap:balance;text-shadow:2px 2px 0 #03060c}
 .note.L{text-align:right}
 .note .dash{color:rgba(251,211,103,.6)}
 .note.major{font-size:20px;color:var(--gold);letter-spacing:.14em}
@@ -410,8 +410,6 @@ body.landed #riseHud{display:none}
     </ul>
     <h3>The ranks</h3>
     <div class="ranks" id="ranks"></div>
-      <h3>The ranks</h3>
-      <div class="ranks" id="ranks"></div>
       <h3>What is Magmillion?</h3>
       <p class="small dim">Magmillion is a free daily word game where the rarest answer wins. Every day everyone gets the same seven prompts, like "Name a fruit" or "Name a knot." Common answers barely move the magma, and the ones nobody else thinks of blast you out of the volcano and up toward space. After each prompt you see the rarest answers you missed, so you learn a new word or two every day.</p>
       <p class="small dim">If you like Krillion, Cosmillion, or Moonshot, Magmillion plays the same way, with an erupting volcano instead of the ocean or space. <a href="games-like-krillion.html" style="color:var(--gold)">More games like Krillion</a></p>
@@ -6021,7 +6019,7 @@ function fitsLetter(rule,k,person){
 // does what the player typed follow the letter rule?
 function fitsRule(p,raw){
   if(!p.rule) return true;
-  const f=fold(raw).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); if(!f) return false;
+  const f=fold(raw).replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim().replace(/^(the|a|an) (?=\S)/,""); if(!f) return false;
   if(p.rule.type==="end"){const k=key(raw,p.s); return !!k&&(fitsLetter(p.rule,k,p.person)||fitsLetter(p.rule,f,p.person));}
   return fitsLetter(p.rule,f,p.person);
 }
@@ -6366,15 +6364,15 @@ function buildNotes(){
 }
 let panelLeft=99999, plTick=0;
 function placeNotes(camY){
-  const xs=drillX()*S;
+  const xs=drillX()*S, gap=Math.round(7*S)+12;   // keep labels clear of the rock
   if(plTick--<=0||document.body.classList.contains("drilling")){const pn=document.querySelector(".panel"); const r=pn?pn.getBoundingClientRect():null; panelLeft=(r&&!mobile&&!document.body.classList.contains("drilling"))?r.left:innerWidth; plTick=30;}
   for(const [el,wy,km] of noteEls){
     const y=(wy-camY)*S;
     if(OUTSIDE&&km<0){el.style.display="none";continue;}
     if(y<(document.body.classList.contains("drilling")&&!document.body.classList.contains("landed")?innerHeight*0.34:84)||y>innerHeight+40){el.style.display="none";continue;}
     el.style.display="";
-    if(el.classList.contains("L")){el.style.right=(innerWidth-xs+22)+"px"; el.style.left=""; el.style.maxWidth=Math.max(80,xs-30)+"px";}
-    else {el.style.left=(xs+22)+"px"; el.style.right=""; el.style.maxWidth=Math.max(80,innerWidth-xs-40)+"px";}
+    if(el.classList.contains("L")){el.style.right=(innerWidth-xs+gap)+"px"; el.style.left=""; el.style.maxWidth=Math.max(80,xs-gap-8)+"px";}
+    else {el.style.left=(xs+gap)+"px"; el.style.right=""; el.style.maxWidth=Math.max(80,innerWidth-xs-gap-8)+"px";}
     el.style.transform=`translateY(${Math.round(y-8)}px)`;
   }
 }
@@ -6621,7 +6619,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,a.btnlink
 /* ---------- Game (Cosmillion format: 7 prompts, 25 seconds, one answer each) ---------- */
 const $=id=>document.getElementById(id);
 const SCREENS=["startScreen","playScreen","revealScreen","endScreen","archiveScreen"];
-function show(id){SCREENS.forEach(s=>$(s).classList.toggle("hidden",s!==id)); document.body.classList.toggle("home",id==="startScreen"); scrollTo({top:0}); if(id==="startScreen"||id==="archiveScreen") setTopLine();}
+function show(id){SCREENS.forEach(s=>$(s).classList.toggle("hidden",s!==id)); document.body.classList.toggle("home",id==="startScreen"); scrollTo({top:0}); if(id==="startScreen"||id==="archiveScreen") setTopLine(); if(id==="startScreen") refreshHome();}
 /* Top-left line under the logo: the daily eruption number, or which Play again game this is. */
 function playLabel(g){return "Play again #"+(g.num||1);}
 function setTopLine(g){
@@ -6664,7 +6662,7 @@ function newGame(mode, day, num){
 }
 function ask(){
   const p=PROMPTS[G.set[G.qi]];
-  pending=null; locked=false; G.tries=0; checking=false; timerPaused=false; $("timer").classList.remove("paused");
+  pending=null; locked=false; G.tries=0; G.lastSec=0; checking=false; timerPaused=false; $("timer").classList.remove("paused");
   $("confirmBox").classList.add("hidden");
   $("qNum").textContent=(G.qi+1)+" / "+NQ;
   $("qMode").textContent=G.mode==="free"?playLabel(G):"Eruption #"+(G.day+1);
@@ -7245,10 +7243,12 @@ function drawDistribution(g){
   svg+=`<path d="${d}" fill="none" stroke="#ff7a3d" stroke-width="3" shape-rendering="crispEdges"/>`;
   const ax=xOf(mean);
   svg+=`<line x1="${ax.toFixed(1)}" y1="${T}" x2="${ax.toFixed(1)}" y2="${H-B}" stroke="#7d93b8" stroke-width="2" stroke-dasharray="3 3"/>`;
-  svg+=`<text x="${ax.toFixed(1)}" y="${T-8}" text-anchor="middle" fill="#7d93b8" font-size="16">AVG ${Math.round(mean)}</text>`;
-  const mx=L+(mine+.5)*bw;
+  const mx=L+(mine+.5)*bw, youL=Math.min(W-78,Math.max(2,mx-38));
+  {const near=Math.abs(ax-mx)<90, side=ax>=mx?1:-1;   // slide the AVG label off the YOU label
+   const tx=near?(side>0?Math.max(ax+6,youL+82):Math.min(ax-6,youL-6)):ax, anc=near?(side>0?"start":"end"):"middle";
+   svg+=`<text x="${Math.max(4,Math.min(W-4,tx)).toFixed(1)}" y="${near?17:T-8}" text-anchor="${anc}" fill="#7d93b8" font-size="16">AVG ${Math.round(mean)}</text>`;}
   svg+=`<line x1="${mx.toFixed(1)}" y1="${T-2}" x2="${mx.toFixed(1)}" y2="${H-B}" stroke="#fbd367" stroke-width="3"/>`;
-  svg+=`<rect x="${(Math.min(W-78,Math.max(2,mx-38))).toFixed(1)}" y="2" width="76" height="20" fill="#fbd367"/>`;
+  svg+=`<rect x="${youL.toFixed(1)}" y="2" width="76" height="20" fill="#fbd367"/>`;
   svg+=`<text x="${(Math.min(W-40,Math.max(40,mx))).toFixed(1)}" y="17" text-anchor="middle" fill="#050a14" font-size="17">YOU ${g.total}</text>`;
   svg+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#3a5a88" stroke-width="2"/>`;
   [0,100,200,300,400,500,600,700].forEach(v=>{const x=xOf(v)+bw/2; svg+=`<text x="${Math.min(W-R-12,x).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="#7d93b8" font-size="15">${v}</text>`;});
@@ -7317,7 +7317,6 @@ function startDaily(){
 /* ---------- Wiring ---------- */
 $("dateLine").textContent="THE DAILY ERUPTION · #"+(DAY+1);
 $("digBtnSub").textContent="Eruption #"+(DAY+1)+" · press Enter";
-{const st=load("quarrillion3:streak"); const n=st&&st.n&&(st.last===DAY||st.last===DAY-1)?st.n:0; $("kStat").textContent="ERUPTION #"+(DAY+1)+" · STREAK "+n;}
 $("ranks").innerHTML=TIERS.slice(1).map((t,i)=>`<div class="rank">${badge(i+1)}<span><b>${t.name}.</b> <span class="dim">${t.line}</span></span><span class="pts">+${t.pts}</span></div>`).join("");
 $("ansForm").addEventListener("submit",e=>{e.preventDefault(); submit();});
 $("btnYes").onclick=()=>{if(pending&&!locked) score(pending,$("ansInput").value.trim());};
@@ -7325,7 +7324,7 @@ $("btnNo").onclick=()=>{pending=null; $("confirmBox").classList.add("hidden"); r
 $("ansInput").addEventListener("input",()=>{if(pending){pending=null;$("confirmBox").classList.add("hidden"); resumeTimer();}});
 addEventListener("keydown",e=>{
   if(e.key==="Escape"&&pending) $("btnNo").click();
-  if(e.key==="Enter"&&!$("startScreen").classList.contains("hidden")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault(); startDaily();}
+  if(e.key==="Enter"&&!$("startScreen").classList.contains("hidden")&&!/^(BUTTON|A|SUMMARY|INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){e.preventDefault(); startDaily();}
   if(e.key==="Enter"&&!$("revealScreen").classList.contains("hidden")&&document.activeElement!==$("btnNext")){e.preventDefault(); next();}
 });
 $("btnNext").onclick=next;
@@ -7342,13 +7341,23 @@ $("btnShare").onclick=async()=>{
   try{await navigator.clipboard.writeText(G.share); $("toast").textContent="Copied";}catch(e){$("toast").textContent="Copy blocked here. Select the text below.";}
   $("shareText").textContent=G.share; $("shareText").classList.remove("hidden");
 };
-(function(){
-  const st=load("quarrillion3:streak");
-  if(load(KEY(DAY))) $("btnDaily").firstChild.textContent="See today's eruption ";
-  else if(getRun("daily",DAY)) $("btnDaily").firstChild.textContent="Continue today's eruption ";
-  if(st&&st.n&&(st.last===DAY||st.last===DAY-1)) $("streakLine").textContent="Streak: "+st.n+" day"+(st.n===1?"":"s")+".";
-  updateHud(0);
-})();
+/* Home screen button and streak, refreshed every time the start screen is shown */
+function refreshHome(){
+  const st=load("quarrillion3:streak"), n=st&&st.n&&(st.last===DAY||st.last===DAY-1)?st.n:0;
+  $("btnDaily").firstChild.textContent = load(KEY(DAY)) ? "See today's eruption " : getRun("daily",DAY) ? "Continue today's eruption " : "▲ Begin eruption ▲ ";
+  $("kStat").textContent="ERUPTION #"+(DAY+1)+" · STREAK "+n;
+  $("streakLine").textContent = n ? "Streak: "+n+" day"+(n===1?"":"s")+"." : "";
+}
+refreshHome(); updateHud(0);
+/* A tab left open past midnight would keep playing yesterday's prompts. Reload for the new day,
+   but never in the middle of a game. */
+function checkNewDay(){
+  const n=new Date(), today=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-EPOCH)/86400000);
+  if(today!==DAY&&$("playScreen").classList.contains("hidden")&&$("revealScreen").classList.contains("hidden")&&!document.body.classList.contains("drilling")) location.reload();
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden) checkNewDay();});
+addEventListener("focus",checkNewDay);
+setInterval(checkNewDay,60000);
 window.__q={PROMPTS,lookup,dailyCats};
 
 </script>
