@@ -7200,7 +7200,7 @@ function renderEnd(g){
   $("endMarks").innerHTML=passed.length?passed.map(m=>li("▸",m.label,"")).join(""):li("▸","Still inside the volcano. 450 points erupts you out of it.","");
   const gems=[]; g.res.forEach(r=>PROMPTS[r.p].answers.forEach(a=>{if(a.tier===6) gems.push(a);}));
   $("endGems").innerHTML=gems.map(e=>li(6,e.name,"",e.def)).join("");
-  drawDistribution(g);
+  drawDistribution(g); loadRealScores(g);
   const st=load("quarrillion3:streak");
   $("endStreak").textContent = g.mode==="daily"&&st ? "Streak: "+st.n+" day"+(st.n===1?"":"s")+". Best: "+st.best+"." : "";
   $("endNext").textContent = g.mode==="daily" ? "New prompts at midnight. "+untilMidnight()+" to go." : "";
@@ -7208,12 +7208,15 @@ function renderEnd(g){
   $("shareText").classList.add("hidden"); $("toast").textContent="";
   show("endScreen");
 }
-/* Score distribution. There is no server collecting real scores, so this simulates
-   20,000 players on the same day's prompts with a simple model of how often people
-   reach each tier, and how skill shifts those odds. It is labeled as an estimate. */
+/* Score distribution. Each finished daily game sends its final score to a small
+   Supabase table (SCORES below), and the chart is built from real players. Until a day
+   has MIN_REAL real scores, simulated players fill in the rest, so the chart is never
+   empty. Free "Play again" games use random prompts, so they always use the simulation.
+   With SCORES.url left blank, the game only simulates, like before. */
+const SCORES={url:"", key:""}, MIN_REAL=100, SIM_N=20000;
 const BASE_ODDS=[0.05,0.30,0.22,0.19,0.13,0.08,0.03];
 function simulateScores(seed){
-  const r=mulberry32(seed), out=new Uint16Array(20000);
+  const r=mulberry32(seed), out=new Uint16Array(SIM_N);
   for(let i=0;i<out.length;i++){
     const u=Math.max(1e-9,r()), v=r(), skill=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
     const w=BASE_ODDS.map((b,t)=>b*Math.exp(skill*0.28*t)), sum=w.reduce((a,b)=>a+b,0);
@@ -7223,11 +7226,45 @@ function simulateScores(seed){
   }
   return out;
 }
-function drawDistribution(g){
-  const sims=simulateScores(g.mode==="free"?12345:(g.day+1)*7777), BIN=25, NB=Math.ceil(700/BIN)+1;
-  const bins=new Array(NB).fill(0); let below=0, eq=0, sum=0, sq=0;
-  for(const v of sims){bins[Math.min(NB-1,Math.floor(v/BIN))]++; sum+=v; sq+=v*v; if(v<g.total) below++; else if(v===g.total) eq++;}
-  const n=sims.length, pct=Math.round((below+eq/2)/n*100), mean=sum/n, sd=Math.sqrt(sq/n-mean*mean);
+function playerId(){
+  let id=load("magmillion:pid");
+  if(!id){id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,14)); save("magmillion:pid",id);}
+  return id;
+}
+async function scoresApi(path,body,prefer){
+  const h={"apikey":SCORES.key,"Content-Type":"application/json"};
+  if(SCORES.key.startsWith("eyJ")) h.Authorization="Bearer "+SCORES.key;   // older Supabase anon keys
+  if(prefer) h.Prefer=prefer;
+  const r=await fetch(SCORES.url.replace(/\/$/,"")+"/rest/v1/"+path,{method:"POST",headers:h,body:JSON.stringify(body),signal:withTimeout(6000)});
+  if(r.status===409) return null;                                          // this player already sent today's score
+  if(!r.ok) throw new Error("scores "+r.status);
+  return r.status===204||r.status===201 ? null : r.json();
+}
+function sendScore(g){                                                     // daily games only, once per player per day
+  if(!SCORES.url||g.mode!=="daily"||load("magmillion:sent:"+g.day)) return Promise.resolve();
+  return scoresApi("scores",{day:g.day,score:g.total,player:playerId()},"return=minimal")
+    .then(()=>save("magmillion:sent:"+g.day,1)).catch(()=>{});
+}
+let distTok=0;
+function loadRealScores(g){
+  const tok=++distTok;
+  if(!SCORES.url||g.mode==="free") return;
+  sendScore(g).then(()=>scoresApi("rpc/day_scores",{d:g.day})).then(rows=>{
+    if(tok!==distTok||!Array.isArray(rows)) return;
+    const real=new Float64Array(141); let n=0;
+    rows.forEach(r=>{const i=Math.round(r.score/5); if(i>=0&&i<=140){real[i]+=+r.n; n+=+r.n;}});
+    drawDistribution(g,{freq:real,n});
+  }).catch(()=>{});
+}
+function drawDistribution(g,real){
+  const N=real?real.n:0, wSim=N>=MIN_REAL?0:(MIN_REAL-N)/SIM_N;           // simulated players only fill the gap
+  const freq=new Float64Array(141);                                        // weight for each score 0, 5, ... 700
+  if(wSim>0) for(const v of simulateScores(g.mode==="free"?12345:(g.day+1)*7777)) freq[v/5]+=wSim;
+  if(real) real.freq.forEach((c,i)=>freq[i]+=c);
+  const BIN=25, NB=Math.ceil(700/BIN)+1, bins=new Array(NB).fill(0);
+  let n=0, below=0, eq=0, sum=0, sq=0;
+  freq.forEach((c,i)=>{if(!c) return; const v=i*5; bins[Math.min(NB-1,Math.floor(v/BIN))]+=c; n+=c; sum+=c*v; sq+=c*v*v; if(v<g.total) below+=c; else if(v===g.total) eq+=c;});
+  const pct=Math.round((below+eq/2)/n*100), mean=sum/n, sd=Math.max(5,Math.sqrt(Math.max(0,sq/n-mean*mean)));
   const max=Math.max(...bins), W=560, H=200, L=8, R=8, T=30, B=30, bw=(W-L-R)/NB, ph=H-T-B;
   const mine=Math.min(NB-1,Math.floor(g.total/BIN)), xOf=v=>L+(v/BIN)*bw;
   const peak=n*BIN/(sd*Math.sqrt(2*Math.PI));          // normal curve scaled to the bars
@@ -7255,7 +7292,11 @@ function drawDistribution(g){
   $("distSvg").setAttribute("viewBox","0 0 "+W+" "+H);
   $("distSvg").innerHTML=svg;
   $("distPct").textContent = pct>=50 ? "TOP "+Math.max(1,100-pct)+"% OF PLAYERS" : "BETTER THAN "+pct+"% OF PLAYERS";
-  $("distNote").textContent="Each bar is a score range, and the orange line is the bell curve. The game doesn't collect real scores yet, so this is estimated from 20,000 simulated players on these prompts.";
+  const who = g.mode==="free" ? "These prompts were picked at random, so this chart is estimated from 20,000 simulated players."
+    : N>=MIN_REAL ? "Based on "+N.toLocaleString()+" real players on these prompts."
+    : N>0 ? "Based on "+N+" real player"+(N===1?"":"s")+" so far, with simulated players filling in until "+MIN_REAL+" have played."
+    : "No real scores for these prompts yet, so this is estimated from simulated players.";
+  $("distNote").textContent="Each bar is a score range, and the orange line is the bell curve. "+who;
 }
 function countUp(el, km){
   if(reduced){el.textContent=fmtKm(km); return;}
