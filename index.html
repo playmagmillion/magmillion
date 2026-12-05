@@ -5990,7 +5990,7 @@ function stripWords(s, words){
   return s;
 }
 function key(s, words){return compact(stripWords(fold(s), words||[]));}
-PROMPTS.forEach((p,pi)=>{
+function parsePrompt(p,pi){
   p.answers=[]; p.nopes=[]; p.id=pi;
   for(const raw of p.a.split("\n")){
     const m = raw.trim().match(/^(\d)\s+(.*)$/); if(!m) continue;
@@ -6003,7 +6003,8 @@ PROMPTS.forEach((p,pi)=>{
   p.answers.forEach((e,i)=>e.order=i);
   p.crowd=[...p.answers].sort((a,b)=>a.tier-b.tier||a.order-b.order);
   p.crowd.forEach((e,i)=>e.rank=i+1);
-});
+}
+PROMPTS.forEach(parsePrompt);
 /* ---------- More prompts: letter versions of each category ----------
    "Name a fruit starting with P" or "Name an animal with a Z in it" use the same answer
    list and web check as the original prompt, filtered to answers that fit the letter.
@@ -6023,25 +6024,1668 @@ function fitsRule(p,raw){
   if(p.rule.type==="end"){const k=key(raw,p.s); return !!k&&(fitsLetter(p.rule,k,p.person)||fitsLetter(p.rule,f,p.person));}
   return fitsLetter(p.rule,f,p.person);
 }
+// Quotation marks and brackets never belong to an answer, and a lone one used to send nonsense to the web check.
+function cleanInput(raw){
+  return String(raw||"").replace(/[\u201c\u201d\u201e"\u00ab\u00bb()\[\]{}<>]/g," ").replace(/[\u2018\u2019]/g,"'")
+    .replace(/^[\s'.,!?;:*_~\-]+|[\s'.,!?;:*_~\-]+$/g,"").replace(/\s+/g," ").trim();
+}
+// does a suggested correction still follow the letter rule? (typing anglerfishl for "ending in L" shouldn't turn into anglerfish)
+function entryFitsRule(p,e){
+  if(!p.rule||!e) return true;
+  return fitsRule(p,e.name)||(e.keys||[]).some(k=>fitsLetter(p.rule,k,p.person));
+}
+function ruleMiss(p,name){const L=p.rule.ch.toUpperCase(); return name+(p.rule.type==="start"?" doesn't start with "+L+".":p.rule.type==="end"?" doesn't end in "+L+".":" doesn't have an "+L+" in it.");}
 function ruleText(p){const L=p.rule.ch.toUpperCase(); return p.rule.type==="start"?"It has to start with "+L+".":p.rule.type==="end"?"It has to end in "+L+".":"It needs the letter "+L+" in it.";}
-(function(){
-  const START="abcdefghijklmnoprstw".split(""), HAS="jkqvxyz".split(""), END="aeionrtylhkdm".split("");
-  for(let bi=0;bi<BASE_N;bi++){
-    const b=PROMPTS[bi];
-    if(/starting with|ending in|letter|'-|begins with/i.test(b.q)) continue;
-    const person=PERSON_RE.test(b.q);
-    const add=(rule,q,min)=>{
-      const ok=e=>e.keys.some(k=>fitsLetter(rule,k.replace(/[^a-z0-9 ]/g,""),person));
-      const answers=b.answers.filter(ok); if(answers.length<min) return;
-      const v={q,s:b.s,answers,nopes:b.nopes.filter(ok),rule,person,baseIdx:bi,id:PROMPTS.length};
-      v.crowd=[...answers].sort((a,c)=>a.tier-c.tier||a.order-c.order); v.crowd.forEach((e,i)=>e.rank=i+1);
-      PROMPTS.push(v);
-    };
-    for(const ch of START) add({type:"start",ch},b.q+" starting with "+ch.toUpperCase(),4);
-    for(const ch of HAS) add({type:"has",ch},b.q+" with the letter "+ch.toUpperCase()+" in it",3);
-    if(!person) for(const ch of END) add({type:"end",ch},b.q+" ending in "+ch.toUpperCase(),4);
-  }
-})();
+const START="abcdefghijklmnoprstw".split(""), HAS="jkqvxyz".split(""), END="aeionrtylhkdm".split("");
+function addVariants(bi,withEnd){
+  const b=PROMPTS[bi];
+  if(/starting with|ending in|letter|'-|begins with|backward/i.test(b.q)) return;
+  const person=PERSON_RE.test(b.q);
+  const add=(rule,q,min,retired)=>{
+    const ok=e=>e.keys.some(k=>fitsLetter(rule,k.replace(/[^a-z0-9 ]/g,""),person));
+    const answers=b.answers.filter(ok); if(answers.length<min) return;
+    const v={q,s:b.s,answers,nopes:b.nopes.filter(ok),rule,person,baseIdx:bi,id:PROMPTS.length};
+    if(retired) v.retired=true;
+    v.crowd=[...answers].sort((a,c)=>a.tier-c.tier||a.order-c.order); v.crowd.forEach((e,i)=>e.rank=i+1);
+    PROMPTS.push(v);
+  };
+  for(const ch of START) add({type:"start",ch},b.q+" starting with "+ch.toUpperCase(),4);
+  for(const ch of HAS) add({type:"has",ch},b.q+" with the letter "+ch.toUpperCase()+" in it",3);
+  // "ending in" prompts are retired: they stay in the list only so older saved games still load, and never get scheduled
+  if(withEnd&&!person) for(const ch of END) add({type:"end",ch},b.q+" ending in "+ch.toUpperCase(),4,true);
+}
+for(let bi=0;bi<BASE_N;bi++) addVariants(bi,true);
+/* Prompts added in December 2026. They go after every older prompt so saved games keep their numbers. */
+const NEW_PROMPTS = [
+{q:"Name something that has a shell", s:[], a:`
+1 Turtle/tortoise
+1 Egg
+1 Snail
+1 Crab
+1 Nut/peanut/walnut/pistachio
+2 Clam
+2 Oyster
+2 Lobster
+2 Taco/taco shell
+2 Shrimp
+2 Mussel
+2 Armadillo
+2 Coconut
+3 Scallop
+3 Hermit crab
+3 Conch
+3 Beetle
+3 Bullet/shotgun shell/cartridge
+3 Computer/command shell/terminal
+3 Seed/sunflower seed
+3 Pie/pie crust
+4 Barnacle
+4 Nautilus
+4 Abalone
+4 Cockle
+4 Cicada
+4 Sea urchin
+4 Pangolin | Its scales act like a shell, and it rolls into a ball.
+4 Atom | Electrons sit in shells around the nucleus.
+4 Cannoli
+5 Horseshoe crab
+5 Whelk
+5 Limpet
+5 Chiton | A sea creature with a shell made of eight overlapping plates.
+5 Ammonite | Extinct spiral-shelled relative of the squid.
+5 Brachiopod
+5 Diatom | Algae that build glass shells.
+5 Ostracod | A seed shrimp, a tiny crustacean that lives inside a hinged shell.
+6 Glyptodon | Ice Age armadillo relative the size of a small car.
+6 Foraminifera | Single-celled ocean life whose shells built the White Cliffs of Dover.
+`},
+{q:"Name something with teeth that isn't an animal", s:[], a:`
+1 Comb
+1 Saw
+1 Zipper
+1 Gear/cog
+2 Fork
+2 Rake
+2 Key
+2 Chainsaw
+2 Stapler
+2 Bicycle chain/chain/sprocket
+2 Tape dispenser
+3 Hair clip/claw clip
+3 Shark tooth necklace
+3 Leaf | Many leaves have toothed edges.
+3 Trap/bear trap
+3 Pinking shears
+3 Grater/cheese grater
+3 Dentures
+3 Bread knife/serrated knife
+3 Jack-o-lantern/pumpkin
+3 Postage stamp | The perforated edges are called teeth.
+4 File/rasp
+4 Hacksaw
+4 Excavator bucket/backhoe
+4 Garden hoe/cultivator
+4 Venus flytrap
+4 Coping saw
+4 Ratchet
+4 Clutch
+4 Harrow | A farm tool dragged over plowed soil.
+4 Stump grinder
+5 Cogwheel railway/rack railway | The track has teeth that the train's gear grips.
+5 Tenon saw
+5 Escapement | The toothed wheel that makes a clock tick.
+5 Moss capsule/peristome | The ring of teeth around a moss spore capsule.
+5 Pipe wrench
+5 Hedge trimmer
+6 Antikythera mechanism | Ancient Greek geared computer found in a shipwreck.
+6 Dandelion | Its name comes from French dent de lion, lion's tooth.
+`},
+{q:"Name something with a tail that isn't an animal", s:[], a:`
+1 Kite
+1 Comet
+1 Airplane/plane/jet
+1 Coin | Heads or tails.
+2 Tuxedo/tailcoat/tails
+2 Ponytail
+2 Rocket
+2 Shooting star/meteor
+2 Helicopter
+2 Pigtail/pigtails
+2 Musical note | The stem and flag of a note.
+3 Tornado
+3 Letter/letter g/letter y/letter q
+3 Hurricane
+3 Shirt/shirttail
+3 Mermaid
+3 Kite tail
+3 Distribution/bell curve | The far ends of a curve are its tails.
+4 Dovetail joint/dovetail
+4 Sperm
+4 Blimp
+4 Fishtail braid
+4 Rattail comb
+4 Tadpole galaxy
+4 Coattail
+4 Tail light
+5 Queue | From French, meaning tail.
+5 Swallowtail flag
+5 Tail rotor
+5 Wind sock
+5 Fox tail plant/foxtail
+5 Tail recursion
+6 Tailings | Leftover rock and sludge after mining.
+`},
+{q:"Name something that has keys", s:[], a:`
+1 Piano
+1 Keyboard
+1 Computer/laptop
+1 Map | The legend is called a key.
+1 Keychain/key ring
+2 Typewriter
+2 Calculator
+2 Lock
+2 Car
+2 Organ
+2 Accordion
+2 Janitor
+2 Answer key/test
+2 Florida Keys/Florida
+3 Synthesizer
+3 Saxophone
+3 Clarinet
+3 Flute
+3 Keytar
+3 Cash register
+3 Phone/flip phone
+3 Database
+3 Landlord
+3 Song/song key
+4 Harpsichord
+4 Celesta
+4 Oboe
+4 Bassoon
+4 Melodica
+4 Dichotomous key | A step-by-step chart for identifying a living thing.
+4 Telegraph
+4 Locksmith
+4 Glockenspiel
+5 Clavichord
+5 Hurdy-gurdy | A string instrument played by cranking a wheel and pressing keys.
+5 Enigma machine
+5 Nyckelharpa | Swedish keyed fiddle.
+5 Ophicleide
+5 Stenotype | The keyboard court reporters use.
+5 Harmonium
+6 Keyed bugle
+6 Linotype | Hot-metal typesetting machine with a 90-key keyboard.
+`},
+{q:"Name something you can fold", s:[], a:`
+1 Paper
+1 Laundry/clothes
+1 Chair/folding chair
+1 Table/folding table
+1 Map
+1 Towel
+2 Napkin
+2 Origami
+2 Paper airplane
+2 Umbrella
+2 Arms
+2 Poker hand/cards
+2 Blanket
+2 Shirt
+2 Letter
+2 Wallet
+3 Futon
+3 Stroller
+3 Fan
+3 Bike/folding bike
+3 Phone/flip phone/folding phone
+3 Egg whites/batter
+3 Tent
+3 Flag
+3 Pocket knife
+3 Ladder
+4 Ironing board
+4 Crepe
+4 Dough
+4 Wheelchair
+4 Fitted sheet
+4 Protein
+4 Paper fortune teller/cootie catcher
+4 Cardboard box
+5 Murphy bed
+5 Rock layers/strata
+5 Dumpling
+5 Calzone
+5 Kayak/folding kayak
+5 Origami crane
+6 Sonobe | A modular origami unit, and dozens make a ball.
+6 Miura fold | A folding pattern used for satellite solar panels.
+`},
+{q:"Name something with wheels that isn't a car", s:[], a:`
+1 Bike/bicycle
+1 Skateboard
+1 Bus
+1 Truck
+1 Train
+1 Motorcycle
+2 Scooter
+2 Roller skates
+2 Shopping cart
+2 Wheelchair
+2 Stroller
+2 Wagon
+2 Tricycle
+2 Wheelbarrow
+2 Suitcase
+2 Office chair
+3 Skates/rollerblades/inline skates
+3 Tractor
+3 Airplane
+3 Golf cart
+3 Hamster wheel
+3 Dolly/hand truck
+3 Go-kart
+3 Unicycle
+3 Pizza cutter
+3 Segway
+4 Hoverboard
+4 Roller coaster
+4 Mars rover/rover
+4 Tank
+4 Cannon
+4 Chariot
+4 Rickshaw
+4 Paint roller
+4 Spinning wheel
+4 Mouse/computer mouse
+4 Penny-farthing
+5 Velocipede
+5 Pottery wheel/potter's wheel
+5 Gurney
+5 Hansom cab
+5 Monster truck
+5 Trebuchet | Some had wheels so they could roll forward.
+5 Tumbrel
+6 Dandy horse | 1817 pedal-less bike pushed along by the rider's feet.
+6 Lunar Roving Vehicle | NASA's moon buggy.
+`},
+{q:"Name something that glows or gives off its own light", s:[], a:`
+1 Sun
+1 Firefly/lightning bug
+1 Light bulb/lamp
+1 Fire
+1 Glow stick
+1 Star
+2 Candle
+2 Lava
+2 Flashlight
+2 Phone/screen
+2 Neon sign
+2 Jellyfish
+2 Lightning
+2 TV
+3 Anglerfish
+3 Glow worm
+3 Nightlight
+3 Lighthouse
+3 Fireworks
+3 Embers/coal
+3 Lantern
+3 Comet
+3 Aurora/northern lights
+3 Laser
+4 Bioluminescent plankton/dinoflagellate
+4 Radium
+4 Plutonium
+4 Foxfire | Fungus that makes rotting wood glow.
+4 Lanternfish
+4 Tritium
+4 Will-o'-the-wisp
+4 Quasar
+4 Glowing mushroom
+4 LED
+5 Cherenkov radiation | The blue glow in the water around a nuclear reactor.
+5 Vampire squid
+5 Railroad worm
+5 Pyrosome | A glowing colony of tiny animals shaped like a tube.
+5 Cookiecutter shark
+5 Ball lightning
+5 Sea sparkle
+6 Pulsar
+6 Triboluminescence | The flash you get by crunching a wintergreen candy in the dark.
+`},
+{q:"Name an animal that can fly but isn't a bird", s:[], a:`
+1 Bat
+1 Butterfly
+1 Bee
+1 Fly
+1 Mosquito
+1 Dragonfly
+2 Ladybug
+2 Moth
+2 Wasp
+2 Flying squirrel
+2 Hornet
+2 Locust
+2 Beetle
+2 Grasshopper
+2 Firefly
+3 Flying fish
+3 Cicada
+3 Gnat
+3 Termite | Winged termites swarm to start new colonies.
+3 Pterodactyl/pterosaur
+3 Cockroach
+3 Bumblebee
+4 Sugar glider
+4 Flying lemur/colugo
+4 Fruit bat/flying fox
+4 Damselfly
+4 Lacewing
+4 Mayfly
+4 Draco lizard/flying dragon
+4 Hoverfly
+4 Flying snake | It glides by flattening its body.
+4 Manta ray | It leaps clear of the water.
+5 Flying frog
+5 Flying gecko
+5 Scorpionfly
+5 Caddisfly
+5 Antlion
+5 Hawk moth
+5 Flying squid | It jets out of the water and glides.
+5 Snakefly
+6 Microraptor | A four-winged dinosaur.
+6 Quetzalcoatlus | Pterosaur as tall as a giraffe.
+0 Penguin | A bird, and one that can't fly.
+0 Ostrich | A bird that can't fly.
+`},
+{q:"Name an animal with stripes or spots", s:[], a:`
+1 Zebra
+1 Tiger
+1 Leopard
+1 Cheetah
+1 Giraffe
+1 Dalmatian
+2 Bee
+2 Ladybug
+2 Skunk
+2 Jaguar
+2 Raccoon
+2 Cow
+2 Clownfish
+2 Hyena
+2 Okapi
+3 Chipmunk
+3 Snow leopard
+3 Ocelot
+3 Coral snake
+3 Tabby cat
+3 Badger
+3 Fawn/deer
+3 Leopard gecko
+3 Whale shark
+3 Lemur/ring-tailed lemur
+3 Appaloosa
+4 Serval
+4 Numbat
+4 Bongo
+4 Tapir | Babies are striped like watermelons.
+4 Thylacine/tasmanian tiger
+4 Poison dart frog
+4 Fire salamander
+4 Kudu
+4 Quagga
+4 Spotted eagle ray
+4 Moray eel
+5 Genet
+5 Zorilla | A striped African weasel that sprays like a skunk.
+5 Banded mongoose
+5 Leopard seal
+5 Zebra duiker
+5 Mandarinfish
+6 Zonkey | Zebra and donkey cross.
+6 Fossa
+`},
+{q:"Name a nocturnal animal", s:[], a:`
+1 Owl
+1 Bat
+1 Raccoon
+1 Possum/opossum
+1 Firefly
+2 Hedgehog
+2 Fox
+2 Skunk
+2 Moth
+2 Cat
+2 Hamster
+2 Mouse
+2 Cockroach
+2 Wolf
+3 Badger
+3 Armadillo
+3 Porcupine
+3 Koala
+3 Kiwi
+3 Coyote
+3 Scorpion
+3 Leopard
+3 Gecko
+3 Sugar glider
+3 Wombat
+4 Aye-aye
+4 Tarsier
+4 Slow loris/loris
+4 Bush baby/galago
+4 Kinkajou
+4 Aardvark
+4 Ferret
+4 Hyena
+4 Fennec fox
+4 Pangolin
+4 Bilby
+4 Night monkey/owl monkey
+5 Kakapo | The world's only flightless parrot.
+5 Potoo
+5 Nightjar
+5 Binturong | Its musk smells like buttered popcorn.
+5 Civet
+5 Quoll
+5 Tenrec
+6 Oilbird | Navigates caves by echolocation.
+6 Olm | A blind cave salamander.
+`},
+{q:"Name something you'd find in a junk drawer", s:[], a:`
+1 Batteries
+1 Rubber bands
+1 Pens/pen
+1 Tape/scotch tape
+1 Scissors
+1 Keys/key
+2 Takeout menus/menu
+2 Paper clips
+2 Twist ties
+2 Matches/lighter
+2 Birthday candles
+2 Coins/change
+2 Charger/phone charger/cable
+2 Screwdriver
+2 Sticky notes/post-its
+2 Flashlight
+3 Thumbtacks/push pins
+3 Soy sauce packets/ketchup packets/sauce packets
+3 Old receipts/receipt
+3 Super glue/glue
+3 Measuring tape/tape measure
+3 Chopsticks
+3 Allen wrench/hex key
+3 Pencil
+3 Stamps
+3 Zip ties
+3 Gift card
+3 Instruction manual/manual
+4 Spare buttons/button
+4 Binder clips
+4 Bottle opener
+4 Bread clips/bread tag
+4 Sharpie
+4 Warranty card
+4 Chip clip
+4 Magnets/fridge magnet
+4 Dead pen
+4 Coupons
+4 Safety pins
+5 Corkscrew
+5 Twine
+5 Mystery key
+5 Foreign coins
+5 Dried-out glue stick
+5 Sewing kit
+5 Jeweler's screwdriver
+6 Floppy disk
+6 Sim card ejector tool/sim tool
+`},
+{q:"Name something in a first aid kit", s:[], a:`
+1 Bandage/bandaid
+1 Gauze
+1 Tape/medical tape
+1 Scissors
+1 Gloves
+2 Tweezers
+2 Antiseptic wipes/alcohol wipes/alcohol pads
+2 Ibuprofen/advil
+2 Thermometer
+2 Cotton balls
+2 Ice pack/cold pack
+2 Neosporin/antibiotic ointment
+2 Painkillers/pain reliever/tylenol/acetaminophen
+2 Aspirin
+3 Elastic bandage/ace bandage
+3 Hydrogen peroxide
+3 Burn cream/burn gel
+3 Safety pins
+3 Splint
+3 Hand sanitizer
+3 Instructions/first aid manual
+3 Antihistamine/benadryl
+3 Cotton swabs/q-tips
+3 Sling/triangular bandage
+4 CPR mask/face shield
+4 Butterfly closures/steri-strips
+4 Moleskin
+4 Eye wash
+4 Hydrocortisone
+4 Tourniquet
+4 Emergency blanket/space blanket/mylar blanket
+4 Calamine lotion
+4 Sterile saline
+4 EpiPen/epinephrine
+4 Non-stick pad
+5 SAM splint
+5 Hemostatic gauze/quikclot
+5 Oral rehydration salts
+5 Penlight
+5 Trauma shears
+5 Tick remover
+6 Chest seal | A sticky patch for a puncture wound to the chest.
+6 Israeli bandage | A pressure dressing first designed for the Israeli army.
+`},
+{q:"Name a sound an animal makes", s:[], a:`
+1 Moo
+1 Bark/woof
+1 Meow
+1 Oink
+1 Quack
+1 Roar
+2 Hiss
+2 Neigh
+2 Baa
+2 Cluck
+2 Chirp/tweet
+2 Howl
+2 Purr
+2 Buzz
+2 Ribbit/croak
+2 Growl
+2 Hoot
+3 Squeak
+3 Gobble
+3 Cock-a-doodle-doo
+3 Honk
+3 Bray/hee-haw
+3 Whinny
+3 Squawk
+3 Coo
+3 Caw
+3 Bleat
+3 Snort
+3 Trumpet
+4 Bellow
+4 Yelp
+4 Grunt
+4 Chatter
+4 Warble
+4 Rasp
+4 Click
+4 Whistle
+4 Screech
+4 Yip
+4 Bugle | A male elk's call.
+4 Low
+5 Stridulate | How crickets chirp, by rubbing body parts together.
+5 Chuff | A tiger's friendly greeting.
+5 Gibber
+5 Ululate
+5 Caterwaul
+5 Bell | A stag's call during rutting season.
+5 Drum | A grouse beats its wings to make a drumming sound.
+6 Prusten | Another name for a tiger's chuff.
+6 Boom | What a bittern's call sounds like across a marsh.
+`},
+{q:"Name a word that sounds like what it means", s:[], a:`
+1 Boom
+1 Buzz
+1 Bang
+1 Pop
+1 Splash
+1 Sizzle
+2 Crash
+2 Hiss
+2 Whoosh
+2 Thud
+2 Zoom
+2 Click
+2 Crunch
+2 Beep
+2 Moo
+2 Ding
+2 Achoo
+3 Thump
+3 Clang
+3 Murmur
+3 Gurgle
+3 Splat
+3 Tick-tock/tick
+3 Slurp
+3 Crackle
+3 Plop
+3 Squish
+3 Whack
+3 Kaboom
+3 Hiccup
+4 Clatter
+4 Sputter
+4 Fizz
+4 Rustle
+4 Twang
+4 Whirr
+4 Kerplunk
+4 Clink
+4 Swish
+4 Babble
+4 Mumble
+4 Zap
+5 Susurrus | A soft whispering or rustling sound.
+5 Tintinnabulation | The ringing of bells.
+5 Borborygmus | The rumble of a hungry stomach.
+5 Cuckoo
+5 Thwack
+5 Skedaddle
+6 Plangent | Loud and mournful, like a bell.
+6 Bombilate | To buzz or hum.
+`},
+{q:"Name something that comes in pairs", s:[], a:`
+1 Socks
+1 Shoes
+1 Earrings
+1 Gloves
+1 Eyes
+1 Twins
+2 Chopsticks
+2 Pants
+2 Glasses
+2 Dice
+2 Scissors
+2 Ears
+2 Lungs
+2 Kidneys
+2 Mittens
+2 Headphones/earbuds
+2 Skis
+3 Salt and pepper/salt and pepper shakers
+3 Cufflinks
+3 Drumsticks
+3 Boots
+3 Wings
+3 Knitting needles
+3 Hands
+3 Tongs
+3 Binoculars
+3 Swans
+3 Contact lenses
+4 Castanets
+4 Maracas
+4 Chromosomes
+4 Oars
+4 Bookends
+4 Crutches
+4 Pistols/dueling pistols
+4 Lovebirds
+4 Ice skates
+4 Nostrils
+4 Shin guards
+5 Quarks | Some come in bound pairs called mesons.
+5 Cymbals
+5 Bellows
+5 Electron pair/cooper pair
+5 Binary stars
+6 Andirons | Metal stands that hold logs in a fireplace.
+`},
+{q:"Name something that bounces", s:[], a:`
+1 Ball
+1 Basketball
+1 Trampoline
+1 Bouncy castle/bounce house
+1 Kangaroo
+2 Tennis ball
+2 Rubber ball/bouncy ball
+2 Frog
+2 Pogo stick
+2 Bunny/rabbit
+2 Yo-yo
+2 Slinky
+2 Spring
+2 Check | A bounced check.
+2 Email
+3 Jelly/jello
+3 Ping pong ball
+3 Light
+3 Sound/echo
+3 Golf ball
+3 Hair
+3 Space hopper/hopper ball
+3 Volleyball
+3 Car suspension
+3 Bungee jumper/bungee cord
+3 Tigger
+4 Superball
+4 Hacky sack
+4 Kangaroo rat
+4 Diving board
+4 Radar
+4 Jumping stilts
+4 Gazelle | It springs straight up, called pronking.
+4 Bouncer
+4 Basketball dribble
+5 Springbok
+5 Flubber
+5 Lacrosse ball
+5 Radio wave
+5 Skipping stone
+5 Bouncing bomb | Dam-busting bomb from World War II.
+6 Gomboc | A shape that always rolls back to stand upright.
+`},
+{q:"Name something that melts", s:[], a:`
+1 Ice
+1 Ice cream
+1 Snow
+1 Chocolate
+1 Butter
+1 Candle/wax
+2 Cheese
+2 Glacier
+2 Popsicle
+2 Crayon
+2 Snowman
+2 Plastic
+2 Marshmallow
+2 Icicle
+2 Metal
+3 Sugar
+3 Glass
+3 Gold
+3 Iron
+3 Polar ice caps
+3 Rock/magma
+3 Lead
+3 Solder
+3 Hot glue
+3 Lip balm/chapstick
+3 Gummy bear
+4 Gallium | A metal that melts in your hand.
+4 Mercury
+4 Permafrost
+4 Tin
+4 Asphalt
+4 Coconut oil
+4 Frost
+4 Jelly
+4 Wicked Witch of the West
+4 Hailstone
+4 Shea butter
+5 Tungsten | It has the highest melting point of any metal.
+5 Sea ice
+5 Ghee
+5 Isomalt
+5 Paraffin
+5 Ferrofluid
+5 Snowpack
+6 Wood's metal | An alloy that melts in hot water.
+6 Field's metal
+`},
+{q:"Name something with a screen", s:[], a:`
+1 Phone/smartphone
+1 TV/television
+1 Computer/laptop
+1 Tablet/ipad
+1 Movie theater/cinema
+2 Smartwatch/watch
+2 ATM
+2 Game console/nintendo switch/handheld
+2 Calculator
+2 Monitor
+2 Microwave
+2 GPS
+2 Car dashboard/car
+2 Window | A window screen keeps bugs out.
+2 Door/screen door
+3 Projector
+3 Kindle/e-reader
+3 Self-checkout
+3 Digital camera/camera
+3 Treadmill
+3 Arcade machine
+3 Fridge/smart fridge
+3 Gameboy
+3 Thermostat
+3 Vending machine
+3 Porch
+3 Baby monitor
+4 Oscilloscope
+4 Sieve/sifter
+4 Fireplace
+4 Tamagotchi
+4 Pager
+4 Heart monitor
+4 Radar
+4 Jumbotron
+4 Confessional
+4 Chimney spark arrestor
+4 Etch A Sketch
+5 Silkscreen
+5 Mosquito net
+5 Shoji/shoji screen | A Japanese sliding paper panel.
+5 Folding screen/byobu
+5 Cathode ray tube
+5 Teleprompter
+5 Rood screen | A carved partition in old churches.
+6 Fluoroscope | Early X-ray viewer once used to fit shoes.
+6 Zoetrope
+`},
+{q:"Name something you'd hang on a Christmas tree", s:[], a:`
+1 Ornament/ornaments/bauble
+1 Lights/christmas lights/fairy lights
+1 Star
+1 Tinsel
+1 Candy cane
+2 Garland
+2 Angel
+2 Bells
+2 Snowflake
+2 Popcorn garland/popcorn
+2 Ribbon/bows
+2 Stocking
+2 Gingerbread man/gingerbread
+3 Icicles
+3 Glass ball
+3 Pinecone
+3 Cranberries/cranberry garland
+3 Photo ornament/picture
+3 Santa
+3 Reindeer
+3 Snowman
+3 Handmade ornament
+3 Topper/tree topper
+3 Elf
+4 Pickle ornament | Tradition says whoever finds it on Christmas morning gets an extra gift.
+4 Dried orange slices
+4 Paper chain
+4 Nutcracker
+4 Mistletoe
+4 Spider web ornament
+4 Bird ornament
+4 Candles
+4 Lametta
+4 Cookies
+5 Straw ornaments/himmeli | Finnish geometric straw mobiles.
+5 Kugel | Heavy antique German glass ornament.
+5 Julbock | A straw Yule goat from Sweden.
+5 Pomander
+6 Christmas spider | Ukrainian legend says a spider's web turned to silver on the tree.
+6 Bubble lights
+`},
+{q:"Name a pizza topping", s:[], a:`
+1 Pepperoni
+1 Cheese/mozzarella
+1 Mushrooms
+1 Sausage
+1 Pineapple
+1 Olives
+2 Onions
+2 Bell peppers/green peppers/peppers
+2 Ham
+2 Bacon
+2 Chicken
+2 Spinach
+2 Tomatoes
+2 Jalapenos
+2 Basil
+3 Anchovies
+3 Garlic
+3 Ricotta
+3 Barbecue chicken
+3 Meatballs
+3 Artichoke
+3 Feta
+3 Broccoli
+3 Red pepper flakes
+3 Buffalo chicken
+3 Sun-dried tomatoes
+4 Prosciutto
+4 Arugula
+4 Goat cheese
+4 Capers
+4 Hot honey/honey
+4 Soppressata
+4 Eggplant
+4 Corn
+4 Banana peppers
+4 Gorgonzola
+4 Truffle
+4 Egg
+5 Potato
+5 Clams
+5 Figs
+5 Nduja | Spreadable spicy pork from Calabria.
+5 Shrimp
+5 Kimchi
+5 Pear
+5 Squid
+5 Mayonnaise
+6 Squid ink
+6 Canned tuna/tuna
+`},
+{q:"Name a food you'd find at a fair or carnival", s:[], a:`
+1 Cotton candy
+1 Funnel cake
+1 Corn dog
+1 Popcorn
+1 Caramel apple/candy apple
+2 Hot dog
+2 Fried Oreos/deep fried oreos
+2 Turkey leg
+2 Elephant ear
+2 Lemonade
+2 Nachos
+2 Churros
+2 Pretzel
+2 Snow cone/shaved ice
+2 Kettle corn
+2 Pizza
+3 Fried dough
+3 Funnel fries
+3 Deep fried butter/fried butter
+3 Corn on the cob
+3 Mini donuts
+3 Cheese curds
+3 Sausage and peppers
+3 Fried pickles
+3 Blooming onion
+3 Ice cream
+3 Fried Twinkie
+4 Zeppole
+4 Gyro
+4 Dippin' Dots
+4 Pork chop on a stick
+4 Fried chicken
+4 Fried candy bar/fried snickers
+4 Lemon shake-up
+4 Roasted nuts/candied nuts
+4 Fudge
+4 Hamburger
+5 Deep fried Kool-Aid
+5 Pickle on a stick
+5 Fried alligator
+5 Cream puff
+5 Sno-ball
+5 Bloomin' bacon
+6 Pronto pup | A Minnesota corn dog with a pancake batter.
+6 Spam on a stick
+`},
+{q:"Name a cocktail", s:[], a:`
+1 Margarita
+1 Martini
+1 Mojito
+1 Pina colada
+1 Cosmopolitan
+2 Old fashioned
+2 Daiquiri
+2 Bloody Mary
+2 Manhattan
+2 Long Island iced tea
+2 Moscow mule
+2 Mai tai
+2 Mimosa
+2 Negroni
+2 Sangria
+3 Whiskey sour
+3 Gin and tonic
+3 Aperol spritz/spritz
+3 Tequila sunrise
+3 Screwdriver
+3 White Russian
+3 Sex on the beach
+3 Espresso martini
+3 Paloma
+3 Mint julep
+3 Bellini
+3 Hurricane
+4 Sidecar
+4 Sazerac
+4 Tom Collins
+4 Dark and stormy
+4 Caipirinha
+4 Mudslide
+4 Gimlet
+4 French 75
+4 Zombie
+4 Boulevardier
+4 Irish coffee
+4 Grasshopper
+5 Aviation
+5 Last Word
+5 Corpse Reviver
+5 Vieux Carre
+5 Ramos gin fizz
+5 Painkiller
+5 Bramble
+5 Penicillin
+6 Clover Club
+6 Hanky Panky
+6 Ward Eight
+`},
+{q:"Name a Japanese food", s:[], a:`
+1 Sushi
+1 Ramen
+1 Tempura
+1 Miso soup/miso
+1 Teriyaki
+2 Udon
+2 Sashimi
+2 Edamame
+2 Mochi
+2 Gyoza
+2 Wasabi
+2 Soba
+2 Bento
+2 Onigiri/rice ball
+2 Matcha
+3 Katsu/tonkatsu
+3 Yakitori
+3 Takoyaki
+3 Okonomiyaki
+3 Tofu
+3 Donburi/katsudon/gyudon
+3 Natto
+3 Dango
+3 Dorayaki
+3 Seaweed/nori
+3 Curry/japanese curry
+3 Taiyaki
+4 Shabu-shabu
+4 Sukiyaki
+4 Unagi
+4 Karaage
+4 Yakisoba
+4 Chawanmushi
+4 Tamagoyaki
+4 Wagyu
+4 Omurice
+4 Umeboshi
+4 Kakigori
+5 Oden
+5 Monjayaki
+5 Okayu
+5 Fugu | Puffer fish that chefs need a license to prepare.
+5 Wagashi
+5 Narezushi
+5 Yokan
+6 Shiokara | Fermented squid guts.
+6 Kusaya | A famously smelly dried fish.
+`},
+{q:"Name a Mexican food", s:[], a:`
+1 Taco
+1 Burrito
+1 Quesadilla
+1 Nachos
+1 Enchilada
+1 Guacamole
+2 Tamale
+2 Salsa
+2 Churro
+2 Fajitas
+2 Tortilla
+2 Chimichanga
+2 Tostada
+2 Elote/street corn
+2 Queso
+3 Pozole
+3 Mole
+3 Carnitas
+3 Chilaquiles
+3 Huevos rancheros
+3 Flan
+3 Sopapilla
+3 Taquitos/flautas
+3 Torta
+3 Tres leches
+3 Birria
+3 Pico de gallo
+3 Al pastor
+4 Menudo
+4 Tlayuda
+4 Sopes
+4 Gordita
+4 Barbacoa
+4 Chiles rellenos
+4 Cochinita pibil
+4 Huarache
+4 Concha
+4 Horchata
+4 Esquites
+4 Tinga
+4 Ceviche
+5 Huitlacoche | Corn smut, a fungus eaten as a delicacy.
+5 Chapulines | Toasted grasshoppers.
+5 Escamoles | Ant larvae, sometimes called insect caviar.
+5 Chiles en nogada
+5 Pambazo
+5 Molcajete
+5 Tejuino
+5 Panucho
+6 Zacahuil | A giant tamale that can be several feet long.
+6 Machaca
+`},
+{q:"Name a famous fictional detective", s:[], a:`
+1 Sherlock Holmes/sherlock
+1 Scooby-Doo
+1 Nancy Drew
+1 Inspector Gadget
+1 Batman
+2 Hercule Poirot/poirot
+2 Miss Marple
+2 Hardy Boys
+2 Detective Conan/conan
+2 Columbo
+2 Pikachu/detective pikachu
+2 Encyclopedia Brown
+2 Velma
+2 Benoit Blanc
+3 Inspector Clouseau/clouseau
+3 Dick Tracy
+3 Monk/adrian monk
+3 Sam Spade
+3 Philip Marlowe
+3 Jessica Fletcher
+3 Shawn Spencer/psych
+3 Veronica Mars
+3 Ace Ventura
+3 Basil of Baker Street/basil
+3 L
+3 Enola Holmes
+4 Nero Wolfe
+4 Jake Peralta
+4 Rust Cohle
+4 Kinsey Millhone
+4 Cormoran Strike
+4 Harry Bosch
+4 Easy Rawlins
+4 Precious Ramotswe
+4 Lisbeth Salander
+4 Sergeant Cuff
+4 Jules Maigret/maigret
+5 C. Auguste Dupin/dupin | Edgar Allan Poe's detective, often called the first.
+5 Lord Peter Wimsey
+5 Father Brown
+5 Judge Dee
+5 Brother Cadfael/cadfael
+5 Inspector Morse/morse
+5 Tommy and Tuppence
+5 Hamish Macbeth
+6 Inspector Bucket | From Dickens' Bleak House.
+6 Martin Hewitt
+`},
+{q:"Name a famous dog from a book, movie, or show", s:[], a:`
+1 Scooby-Doo/scooby
+1 Snoopy
+1 Clifford
+1 Lassie
+1 Pluto
+1 Goofy
+2 Beethoven
+2 Odie
+2 Lady/tramp
+2 Toto
+2 Marley
+2 Brian Griffin/brian
+2 Bolt
+2 Air Bud/buddy
+2 Pongo/perdita
+2 Dug
+2 Bluey
+3 Old Yeller
+3 Hachiko/hachi
+3 Santa's Little Helper
+3 Gromit
+3 Courage
+3 Slinky Dog/slinky
+3 Fang
+3 Max
+3 Dogbert
+3 Blue
+3 Spike
+3 Copper
+4 Bullseye
+4 Hooch
+4 Astro
+4 Chance
+4 Shadow
+4 Fluke
+4 Nana
+4 Gaspode
+4 Snowy
+4 Krypto
+4 Wishbone
+4 Ein
+5 Buck | From The Call of the Wild.
+5 Gnasher
+5 Bodger
+5 Nipper | The RCA dog listening to a gramophone.
+5 Gelert
+6 Montmorency | From Three Men in a Boat.
+6 Argos | Odysseus's dog, who waits 20 years for him.
+`},
+{q:"Name a superhero or supervillain", s:[], a:`
+1 Superman
+1 Batman
+1 Spider-Man
+1 Iron Man
+1 Joker
+1 Wonder Woman
+2 Hulk
+2 Captain America
+2 Thor
+2 Black Panther
+2 Thanos
+2 Flash
+2 Deadpool
+2 Wolverine
+2 Loki
+2 Aquaman
+3 Green Lantern
+3 Catwoman
+3 Lex Luthor
+3 Magneto
+3 Venom
+3 Harley Quinn
+3 Doctor Strange
+3 Black Widow
+3 Storm
+3 Green Goblin
+3 Riddler
+3 Penguin
+3 Scarlet Witch
+4 Doctor Doom
+4 Mystique
+4 Bane
+4 Ant-Man
+4 Daredevil
+4 Ultron
+4 Galactus
+4 Two-Face
+4 Cyclops
+4 Darkseid
+4 Shazam
+4 Hawkeye
+5 Squirrel Girl
+5 Moon Knight
+5 MODOK
+5 Kraven
+5 Brainiac
+5 Bizarro
+5 Blue Beetle
+5 Mister Freeze
+5 Swamp Thing
+6 Arm-Fall-Off-Boy | A DC hero who can detach his arms to use as clubs.
+6 Matter-Eater Lad
+6 Doctor Bong
+`},
+{q:"Name something you'd find in a hospital", s:[], a:`
+1 Doctor
+1 Nurse
+1 Bed/hospital bed
+1 Wheelchair
+1 Stethoscope
+1 Patient
+2 Needle/syringe
+2 IV/iv bag/drip
+2 X-ray
+2 Gurney/stretcher
+2 Ambulance
+2 Hospital gown/gown
+2 Scalpel
+2 Gloves
+2 Heart monitor
+2 Masks
+3 MRI
+3 Defibrillator
+3 Crutches
+3 Thermometer
+3 Cast
+3 Surgeon
+3 Waiting room
+3 Pharmacy
+3 Blood pressure cuff
+3 Bandages
+3 Bedpan
+3 Oxygen tank
+4 CT scanner
+4 Ventilator
+4 Incubator
+4 Catheter
+4 Pulse oximeter
+4 Crash cart
+4 Morgue
+4 Operating table
+4 Sutures/stitches
+4 Gift shop
+4 Chaplain
+4 Otoscope
+5 Dialysis machine
+5 Autoclave | It sterilizes tools with pressurized steam.
+5 Pneumatic tube
+5 Phlebotomist
+5 Bili light | Blue light that treats newborn jaundice.
+5 Anesthesiologist
+5 Speculum
+5 Hyperbaric chamber
+6 Iron lung | Polio-era breathing machine.
+6 Leech | Some hospitals use leeches after reattachment surgery.
+`},
+{q:"Name a piece of playground equipment", s:[], a:`
+1 Slide
+1 Swings/swing
+1 Monkey bars
+1 Seesaw/teeter-totter
+1 Sandbox
+2 Jungle gym
+2 Merry-go-round
+2 Tire swing
+2 Climbing wall/rock wall
+2 Spring rider
+2 Tunnel
+2 Balance beam
+2 Rope ladder
+3 Zip line
+3 Fireman's pole/fire pole
+3 Tetherball
+3 Hopscotch
+3 Spiral slide
+3 Cargo net
+3 Tube slide
+3 Trampoline
+3 Clubhouse/playhouse
+3 Rings
+4 Spinner
+4 Geodome
+4 Chin-up bar/pull-up bar
+4 Hamster wheel
+4 Wobble bridge
+4 Baby swing
+4 Sprinkler/splash pad
+4 Tic-tac-toe panel
+4 Talk tube
+4 Roller slide
+5 Witch's hat | A spinning cone frame banned from many playgrounds.
+5 Giant stride | A maypole-like ride with hanging handles.
+5 Roundabout
+5 Parallel bars
+5 Ball pit
+5 Nest swing
+5 Rocking boat
+6 Plank swing
+6 Spica | A spinning seat that tilts.
+`},
+{q:"Name a circus act or performer", s:[], a:`
+1 Clown
+1 Juggler
+1 Acrobat
+1 Trapeze artist/trapeze
+1 Tightrope walker/tightrope
+1 Ringmaster
+2 Lion tamer
+2 Fire breather/fire eater
+2 Sword swallower
+2 Strongman
+2 Magician
+2 Human cannonball
+2 Contortionist
+2 Unicyclist
+2 Stilt walker
+3 Knife thrower
+3 Aerial silks
+3 Bearded lady
+3 Elephant act
+3 Trick rider
+3 Mime
+3 Ventriloquist
+3 Hula hoop
+3 Escape artist
+3 Plate spinner
+3 Globe of death/motorcycle globe
+4 Wheel of death
+4 Hand balancer
+4 Cyr wheel
+4 Teeterboard
+4 Lyra/aerial hoop
+4 Flea circus
+4 Rola bola
+4 Mentalist
+4 Diabolo
+4 Chinese pole
+4 Foot juggler/antipodism
+5 Funambulist | Another word for a tightrope walker.
+5 Russian bar
+5 Banquine
+5 Equilibrist
+5 Wire walker
+5 Strongwoman
+5 Hair hang
+6 Risley act | One acrobat juggles another with their feet.
+6 Geek | Sideshow act that bit the heads off live chickens.
+`},
+{q:"Name something that is yellow", s:[], a:`
+1 Banana
+1 Sun
+1 Lemon
+1 School bus
+1 Corn
+1 Rubber duck
+2 Pikachu
+2 SpongeBob
+2 Minion
+2 Taxi
+2 Sunflower
+2 Egg yolk
+2 Butter
+2 Cheese
+2 Pencil
+2 Bee
+3 Mustard
+3 Smiley face/emoji
+3 Daffodil
+3 Canary
+3 Highlighter
+3 Gold
+3 Tennis ball
+3 Big Bird
+3 Simpsons/homer simpson
+3 Caution sign
+3 Post-it
+3 Dandelion
+3 Pineapple
+4 Goldfinch
+4 Sulfur
+4 Saffron
+4 Turmeric
+4 Yellow jacket
+4 Buttercup
+4 Corn snake
+4 Lemon drop
+4 Tweety
+4 Yellow brick road
+4 Banana slug
+4 Yellow card
+5 Golden poison frog
+5 Yellow tang
+5 Forsythia
+5 Ochre
+5 Orpiment | A poisonous yellow mineral painters once used.
+5 Jaundice
+5 Maize
+5 Yuzu
+6 Indian yellow | A pigment said to be made from the urine of cows fed mango leaves.
+6 Xanthophyll
+`},
+{q:"Name a famous ship (real or fictional)", s:[], a:`
+1 Titanic
+1 Black Pearl
+1 Mayflower
+1 Noah's Ark/ark
+1 Millennium Falcon
+2 Enterprise/uss enterprise
+2 Santa Maria
+2 Lusitania
+2 Flying Dutchman
+2 Queen Mary
+2 Pequod
+2 Bismarck
+2 USS Arizona
+2 Going Merry
+2 Thousand Sunny
+3 Endurance
+3 Nina
+3 Pinta
+3 Mary Rose
+3 Bounty/hms bounty
+3 Victory/hms victory
+3 Beagle/hms beagle
+3 Constitution/old ironsides
+3 Edmund Fitzgerald
+3 Queen Anne's Revenge
+3 Argo
+3 Nautilus
+3 Monitor
+4 Cutty Sark
+4 Vasa
+4 Golden Hind
+4 Yamato
+4 Mary Celeste
+4 Dawn Treader
+4 Hispaniola
+4 Andrea Gail
+4 Amistad
+4 Essex
+4 Carpathia
+4 Merrimack
+5 Kon-Tiki
+5 Batavia
+5 Erebus
+5 Terror
+5 Bluenose
+5 Calypso
+5 Fram
+5 Endeavour
+6 Baychimo | A ghost ship seen drifting in the Arctic for decades.
+6 Kronan
+`},
+{q:"Name a word that reads the same backward", s:[], a:`
+1 Racecar
+1 Mom
+1 Dad
+1 Level
+1 Kayak
+1 Wow
+2 Noon
+2 Radar
+2 Civic
+2 Madam
+2 Refer
+2 Pop
+2 Eye
+2 Nun
+2 Peep
+2 Bob
+2 Anna
+3 Rotor
+3 Stats
+3 Tenet
+3 Solos
+3 Sagas
+3 Deed
+3 Gag
+3 Toot
+3 Pup
+3 Did
+3 Sees
+3 Tot
+3 Hannah
+3 Otto
+4 Rotator
+4 Repaper
+4 Reviver
+4 Redder
+4 Minim
+4 Kook
+4 Boob
+4 Sexes
+4 Shahs
+4 Pip
+4 Ewe
+4 Bib
+5 Detartrated
+5 Malayalam
+5 Deified
+5 Rotavator
+5 Tattarrattat | Coined by James Joyce for a knock on the door.
+5 Murdrum
+5 Aibohphobia | A joke word for the fear of palindromes.
+6 Saippuakivikauppias | Finnish for soapstone seller.
+6 Kinnikinnik | A Native American smoking mixture.
+`},
+{q:"Name something that has needles", s:[], a:`
+1 Pine tree/pine
+1 Cactus
+1 Porcupine
+1 Hedgehog
+1 Christmas tree
+2 Sewing kit
+2 Compass
+2 Syringe
+2 Record player/turntable
+2 Doctor's office
+2 Sea urchin
+2 Pincushion
+2 Knitting/knitting kit
+2 Spruce
+2 Fir
+3 Haystack
+3 Acupuncturist/acupuncture
+3 Tattoo machine/tattoo gun
+3 Sewing machine
+3 Speedometer
+3 Clock
+3 Echidna
+3 Gauge
+3 Space Needle
+3 Pufferfish
+3 Larch
+4 Hemlock
+4 Cedar
+4 Voodoo doll
+4 Seismograph
+4 Lie detector/polygraph
+4 Yew
+4 Tamarack
+4 Cleopatra's Needle | An Egyptian obelisk in London or New York.
+4 Lockpick set
+4 Giant sequoia
+5 Juniper
+5 Monkey puzzle tree
+5 Bristlecone pine | Some are nearly 5,000 years old.
+5 Tenrec
+5 Crown-of-thorns starfish
+5 Needlefish
+5 Galvanometer
+6 Dip needle | A compass that points down toward the magnetic pole.
+6 Phonautograph
+`}
+];
+const NEW_BASE_IDS=[];
+NEW_PROMPTS.forEach(p=>{const i=PROMPTS.length; PROMPTS.push(p); parsePrompt(p,i); NEW_BASE_IDS.push(i);});
+NEW_BASE_IDS.forEach(bi=>addVariants(bi,false));
 const baseOf=i=>PROMPTS[i].baseIdx===undefined?i:PROMPTS[i].baseIdx;
 function lev(a,b,cap){
   if(Math.abs(a.length-b.length)>cap) return 99;
@@ -6092,22 +7736,6 @@ const DAY=Math.round((MID-EPOCH)/86400000);
 const ISO=MID.getFullYear()+"-"+String(MID.getMonth()+1).padStart(2,"0")+"-"+String(MID.getDate()).padStart(2,"0");
 /* Original daily schedule, kept for eruptions #1 to #6 so past days show what people played.
    Among the prompts that are allowed, the ones unused the longest are favored. */
-const SCHED=[], LASTUSE={};
-const LEGACY_DAYS=6;   // eruptions #1 to #6 keep the prompts people already played
-function legacyCats(day){
-  const N=BASE_N, GAP=Math.min(14,Math.floor(N/7)-2);
-  while(SCHED.length<=day){
-    const d=SCHED.length, r=mulberry32(7919*d+104729);
-    const ok=[...Array(N).keys()].filter(i=>LASTUSE[i]===undefined||d-LASTUSE[i]>GAP);
-    const keyed=ok.map(i=>({i,k:(LASTUSE[i]===undefined?-1e6:LASTUSE[i])+r()*3}));
-    keyed.sort((x,y)=>x.k-y.k);
-    const pool=keyed.slice(0,Math.max(7,Math.ceil(keyed.length*.6))).map(x=>x.i);
-    const pick=[]; while(pick.length<7){const j=Math.floor(r()*pool.length); pick.push(pool.splice(j,1)[0]);}
-    pick.forEach(i=>LASTUSE[i]=d);
-    SCHED.push(pick);
-  }
-  return SCHED[day];
-}
 /* From eruption #7 on: mostly regular prompts, with a letter prompt now and then.
    Most days have 1 letter prompt, some have none, a few have 2. Regular prompts are all used
    before any comes back, letter prompts likewise, each day has 7 different categories,
@@ -6129,27 +7757,34 @@ function makeQueue(ids,seed,protect){
   };
   q.reset([]); return q;
 }
-let QB=null, QL=null;
+let QB=null, QL=null, QN=null;
 function letterCount(r){const x=r(); return x<0.15?0:x<0.85?1:2;}
+/* Eruptions #1 to #35 are fixed, so past and in-progress days keep the prompts people played.
+   From #36 on, the schedule includes the December prompts and skips retired "ending in" prompts. */
+const FROZEN=[[3,91,51,6,115,19,47],[114,107,110,63,86,7,75],[34,97,1,21,67,20,70],[18,80,74,15,60,56,42],[16,101,76,52,44,77,85],[30,12,98,8,94,2,95],[28,37,38,73,87,103,65],[616,22,10,61,106,0,13],[89,14,640,24,48,39,72],[53,23,43,1166,84,102,35],[57,228,58,1141,5,78,105],[99,33,111,54,96,46,83],[55,623,41,81,27,68,17],[264,36,109,88,4,79,92],[31,90,71,113,49,64,470],[45,82,25,100,26,108,11],[69,40,66,93,378,1008,9],[62,112,59,50,1273,32,104],[95,29,905,75,30,6,21],[15,526,47,110,34,1,91],[80,85,101,7,86,115,76],[98,44,51,1337,63,18,52],[19,67,1212,12,699,56,107],[16,8,77,94,74,20,114],[97,60,3,70,42,2,128],[103,38,22,909,28,65,87],[37,740,73,89,106,39,48],[920,0,14,72,24,13,10],[57,61,78,540,105,33,96],[5,46,622,102,35,43,83],[111,84,54,58,125,23,53],[99,4,736,113,17,41,36],[68,469,90,92,55,1279,31],[669,109,27,49,88,71,79],[124,81,82,9,40,32,64]];
+const SCHED_START=FROZEN.length;
 function dailyCats(day){
   day=Math.max(0,day);
-  if(day<LEGACY_DAYS) return legacyCats(day);
+  if(day<SCHED_START) return FROZEN[day];
   if(!QB){
-    const ids=[...Array(PROMPTS.length).keys()];
-    QB=makeQueue(ids.filter(i=>PROMPTS[i].baseIdx===undefined),31,16);
-    QL=makeQueue(ids.filter(i=>PROMPTS[i].baseIdx!==undefined),97,60);
-    const played=[]; for(let d=0;d<LEGACY_DAYS;d++) played.push(...legacyCats(d)); QB.reset(played);
+    const ids=[...Array(PROMPTS.length).keys()].filter(i=>!PROMPTS[i].retired);
+    QB=makeQueue(ids.filter(i=>PROMPTS[i].baseIdx===undefined),37,16);
+    QL=makeQueue(ids.filter(i=>PROMPTS[i].baseIdx!==undefined),101,60);
+    const played=[]; for(let d=Math.max(0,SCHED_START-20);d<SCHED_START;d++) played.push(...FROZEN[d].filter(i=>PROMPTS[i].baseIdx===undefined));
+    QB.reset([...played,...NEW_BASE_IDS]);   // the December prompts come in through QN, two a day, so they mix with the older ones
+    QN=makeQueue(NEW_BASE_IDS,53,0);
   }
-  while(NEWSCHED.length<=day-LEGACY_DAYS){
-    const d=LEGACY_DAYS+NEWSCHED.length, r=mulberry32(9001*d+17);
-    const recent=new Set(); for(let k=1;k<=3;k++){const prev=NEWSCHED[NEWSCHED.length-k]; if(prev) prev.forEach(i=>recent.add(baseOf(i)));}
+  while(NEWSCHED.length<=day-SCHED_START){
+    const d=SCHED_START+NEWSCHED.length, r=mulberry32(9001*d+17);
+    const recent=new Set(); for(let k=1;k<=3;k++){const prev=NEWSCHED.length-k>=0?NEWSCHED[NEWSCHED.length-k]:FROZEN[d-k]; if(prev) prev.forEach(i=>recent.add(baseOf(i)));}
     const today=new Set(), nL=letterCount(r);
-    const regular=QB.take(7-nL,null,recent,today), letters=QL.take(nL,null,recent,today);
-    const pick=[...regular,...letters];
+    const left=QN.ids.length-QN.used.size, fresh=left>0?QN.take(Math.min(2,left),null,recent,today):[];
+    const regular=QB.take(7-nL-fresh.length,null,recent,today), letters=QL.take(nL,null,recent,today);
+    const pick=[...fresh,...regular,...letters];
     for(let i=pick.length-1;i>0;i--){const j=Math.floor(r()*(i+1)); [pick[i],pick[j]]=[pick[j],pick[i]];}   // mix the letter prompt in among the others
     NEWSCHED.push(pick);
   }
-  return NEWSCHED[day-LEGACY_DAYS];
+  return NEWSCHED[day-SCHED_START];
 }
 function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
@@ -6653,7 +8288,7 @@ function resumeRun(r){
 }
 function newGame(mode, day, num){
   const set = mode==="free" ? (()=>{const nL=letterCount(Math.random), out=[], seen=new Set();
-      const pickFrom=(want,n)=>{for(const i of shuffled(PROMPTS.length,(Math.random()*1e9)|0)){ if(n<=0) break; const isL=PROMPTS[i].baseIdx!==undefined; if(isL!==want||seen.has(baseOf(i))) continue; seen.add(baseOf(i)); out.push(i); n--; }};
+      const pickFrom=(want,n)=>{for(const i of shuffled(PROMPTS.length,(Math.random()*1e9)|0)){ if(n<=0) break; const isL=PROMPTS[i].baseIdx!==undefined; if(PROMPTS[i].retired||isL!==want||seen.has(baseOf(i))) continue; seen.add(baseOf(i)); out.push(i); n--; }};
       pickFrom(false,NQ-nL); pickFrom(true,nL); return shuffled(out.length,(Math.random()*1e9)|0).map(k=>out[k]);})() : dailyCats(day);
   G={mode, day, set, qi:0, total:0, res:[], num};
   sparks=[]; pops=[]; rings=[]; embers=[]; smoke=[]; erupt=0; squashT=0; camF=0.2; OUTSIDE=false;   // clean start at the bottom
@@ -6907,7 +8542,7 @@ const SOURCES={
 /* Returns {entry} (an answer object with tier, name, def, web:true), {reject:"reason"}, or {offline:true}. */
 /* Likely intended spellings for a typo, from Wikipedia's "did you mean" and Datamuse's spell matcher */
 async function spellings(raw,spec){
-  const k=key(raw,[]), out=new Set();
+  const k=key(raw,[]), out=new Set(); if(!k) return [];
   const tasks=[
     getJSON("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&list=search&srinfo=suggestion&srlimit=1&srsearch="+enc(raw+" "+(spec.h||"")),4500)
       .then(d=>{const sg=d.query&&d.query.searchinfo&&d.query.searchinfo.suggestion; if(sg){const w=sg.replace(new RegExp("\\s*"+(spec.h||"").split(" ").join("\\s*"),"i"),"").trim(); if(w) out.add(w);}}).catch(()=>{}),
@@ -6925,7 +8560,8 @@ async function webCheck(p, raw){
   const cands=await spellings(raw,WEB[p.q]);
   if(!cands.length) return first;
   const tries=await Promise.all(cands.map(c=>webCheckOne(p,c).catch(()=>({offline:true}))));
-  const i=tries.findIndex(t=>t.entry);
+  let i=tries.findIndex((t,j)=>t.entry&&(!p.rule||fitsRule(p,cands[j])||entryFitsRule(p,t.entry)));
+  if(i<0) i=tries.findIndex(t=>t.entry);
   if(i>=0){const e=Object.assign({},tries[i].entry); if(key(e.name,p.s)===key(raw,p.s)) e.name=cands[i]; return {entry:e};}
   return first;
 }
@@ -6992,6 +8628,11 @@ function askConfirm(entry){
 }
 /* Decide what an answer is: exact, confirm (likely typo), nope (a listed near miss), reject, or offline */
 async function judge(p, raw){
+  const r=await judgeRaw(p,raw);
+  if(p.rule&&r.entry&&r.kind==="confirm"&&!entryFitsRule(p,r.entry)) return {kind:"reject",why:"Did you mean "+r.entry.name+"? "+ruleMiss(p,r.entry.name)};
+  return r;
+}
+async function judgeRaw(p, raw){
   const hit=lookup(p,raw);
   if(hit&&hit.exact) return hit.entry.tier===0?{kind:"nope",entry:hit.entry}:{kind:"exact",entry:hit.entry};
   if(WEB[p.q]){
@@ -7022,8 +8663,10 @@ function secondTry(msg,entry,raw){
 }
 async function submit(){
   if(locked||checking) return;
-  if(pending){score(pending, $("ansInput").value.trim()); return;}
-  const raw=$("ansInput").value.trim(); if(!raw) return;
+  if(pending){score(pending, cleanInput($("ansInput").value)); return;}
+  const typed=$("ansInput").value.trim(); if(!typed) return;
+  const raw=cleanInput(typed);
+  if(!key(raw,[])){ SFX.wrong(); fb("Type a word or a name. Quotation marks and brackets don't count as an answer.","bad"); $("ansInput").value=""; $("ansInput").focus({preventScroll:true}); return; }
   const p=PROMPTS[G.set[G.qi]];
   if(!fitsRule(p,raw)){ SFX.wrong(); fb(ruleText(p)+" Try another answer.","bad"); $("ansInput").select(); return; }
   const quick=lookup(p,raw);
@@ -7040,9 +8683,9 @@ async function submit(){
 }
 async function timeUp(){
   if(locked||checking) return;
-  const raw=$("ansInput").value.trim();
+  const raw=cleanInput($("ansInput").value);
   if(pending){score(pending,raw);return;}
-  if(!raw){score(null,"",true);return;}
+  if(!key(raw,[])){score(null,"",true);return;}
   const p=PROMPTS[G.set[G.qi]];
   if(!fitsRule(p,raw)){score(null,raw,false,ruleText(p));return;}
   checkingUI(true,raw);
