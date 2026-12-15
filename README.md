@@ -17,18 +17,6 @@ Looking for more games like Krillion? See [games like Krillion](https://playmagm
 - Score 450 or more and you erupt out of the volcano. Seven perfect answers (700 points) reach the Kármán line, where space begins, 100 km up, past real landmarks like Mount Everest, the stratosphere, and the Hunga Tonga eruption plume.
 - One daily eruption a day counts toward your streak. Share your height. Missed a day? Play it from the Archive. Play again is free and unlimited: each one starts over from the bottom of the volcano with 7 random prompts. If you refresh in the middle of the daily game, it picks up where you left off.
 
-## The eruption
-
-The scene is a cut-away of a volcano filled with lava. You start as a rock in the magma chamber and rise through the conduit and the lava lake, past drifting crystals and gas bubbles, and 450 points or more erupts you out of the volcano into the sky: the ash plume, the cloud layer, the stratosphere, and the mesosphere, with stars, meteors, and noctilucent clouds near the top. After you answer, the panel slides away and the whole screen follows your rise. Rarer answers get bigger effects, up to rings, a rainbow banner, and a full eruption for One in a Magmillion. Crossing 450 points gets its own eruption: pressure builds under the lava, then a flash, an ERUPTION! banner, shockwaves, and lava bombs as the view cuts outside to the volcano blowing its top and launches your rock out of the crater. After that the volcano stays below you in the background. Tap or press Enter to skip ahead.
-
-## Sound
-
-All sounds are synthesized live with the Web Audio API, so there are no audio files. Typing clicks, a rising chime for "Did you mean...?", a buzz for a wrong answer, countdown beeps in the last 5 seconds, a rumble whose pitch climbs with rarity, impact sounds that grow from a dull thud (Dud) to a full fanfare with a boom (One in a Magmillion), a low volcanic drone that rises as you climb, and a finish jingle. The speaker button in the top bar mutes everything and remembers your choice.
-
-## Where you landed
-
-After all 7 prompts, the results screen shows a score distribution with your score marked and the share of players you beat. There's no server collecting real scores yet, so the chart comes from a simulation of 20,000 players on that day's prompts, and the game says so on screen.
-
 ## The ranks
 
 | Rank | Points |
