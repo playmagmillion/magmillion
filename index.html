@@ -29321,7 +29321,7 @@ Object.assign(WEB,{"Name an anime or manga term": {"h": "anime", "any": ["anime"
 "Name a filmmaking term": {"h": "filmmaking", "any": ["filmmaking", "cinematograph", "film technique", "film editing", "film crew", "film production"]},
 "Name a theater term": {"h": "theatre", "any": ["theatre", "theater", "stagecraft"]},
 "Name a horror movie": {"h": "horror film", "any": ["horror"]},
-"Name a TV sitcom": {"h": "sitcom", "any": ["sitcom", "comedy television", "television comedy", "comedy series"]},
+"Name a TV sitcom": {"h": "sitcom", "any": ["sitcom"]},
 "Name a classic novel": {"h": "novel", "any": ["novel", "book by"]},
 "Name a fairy tale or nursery rhyme": {"h": "fairy tale nursery rhyme", "any": ["fairy tale", "nursery rhyme", "folk tale", "folktale", "children's song"]},
 "Name a band": {"h": "band", "any": ["band", "music group", "pop group", "musical group"]},
@@ -29380,7 +29380,7 @@ Object.assign(WEB,{"Name something that has a shell": {"h": "shell", "any": ["sh
 "Name something that has keys": {"h": "keys", "any": ["key"]},
 "Name something you can fold": {"h": "fold", "any": ["fold", "collaps"]},
 "Name something with wheels that isn't a car": {"h": "wheels", "any": ["wheel", "vehicle", "cart", "bicycle", "train"]},
-"Name something that glows or gives off its own light": {"h": "glows", "any": ["glow", "luminous", "light", "luminesc", "incandesc"]},
+"Name something that glows or gives off its own light": {"h": "glows", "any": ["glow", "luminous", "light", "luminesc", "incandesc", "flame", "lamp", "fire"]},
 "Name an animal that can fly but isn't a bird": {"h": "animal", "any": ["flying", "flight", "fly ", "gliding", "glide", "winged", "wings", "moth", "butterfl", "insect"]},
 "Name an animal with stripes or spots": {"h": "animal with stripes", "any": ["strip", "spot"]},
 "Name a nocturnal animal": {"h": "nocturnal animal", "any": ["nocturnal", "active at night"]},
@@ -29620,17 +29620,18 @@ async function spellings(raw,spec){
     getJSON("https://api.datamuse.com/words?sl="+enc(raw.toLowerCase())+"&max=3",4000).then(l=>l.forEach(w=>out.add(w.word))).catch(()=>{})
   ];
   await Promise.all(tasks);
-  return [...out].filter(w=>{const wk=key(w,[]); return wk&&wk!==k&&lev(wk,k,Math.max(3,Math.ceil(k.length*.45)))<=Math.max(3,Math.ceil(k.length*.45));}).slice(0,4);
+  return [...out].filter(w=>{const wk=key(w,[]); return wk&&wk!==k&&lev(wk,k,Math.max(2,Math.ceil(k.length*.34)))<=Math.max(2,Math.ceil(k.length*.34));}).slice(0,4);
 }
 async function webCheck(p, raw){
   const first=await webCheckOne(p,raw);
   if(first.entry||first.offline||!WEB[p.q]||WEB[p.q].suffix&&/end in/.test(first.reject||"")) return first;
+  if((WEB[p.q].x||[]).includes("urban")) return first;
   const cands=await spellings(raw,WEB[p.q]);
   if(!cands.length) return first;
   const tries=await Promise.all(cands.map(c=>webCheckOne(p,c).catch(()=>({offline:true}))));
   let i=tries.findIndex((t,j)=>t.entry&&(!p.rule||fitsRule(p,cands[j])||entryFitsRule(p,t.entry)));
   if(i<0) i=tries.findIndex(t=>t.entry);
-  if(i>=0){const e=Object.assign({},tries[i].entry); if(key(e.name,p.s)===key(raw,p.s)) e.name=cands[i]; return {entry:e};}
+  if(i>=0){const e=Object.assign({},tries[i].entry,{same:false}); if(key(e.name,p.s)===key(raw,p.s)) e.name=cands[i]; return {entry:e};}
   return first;
 }
 async function webCheckOne(p, raw){
