@@ -474,7 +474,7 @@ body.landed #riseHud{display:none}
     <ul class="list" id="endMarks"></ul>
     <h3>One in a Magmillion finds from today</h3>
     <ul class="list" id="endGems"></ul>
-    <p class="legal">Listed answers use hand-made rarity tiers. Other answers are checked against Wikipedia, Wikidata, Wiktionary, WordNet, and ConceptNet, and count if any of them confirm the answer fits. Their rarity comes from Wikipedia views in the last 30 days or word frequency, and tops out at Sky-high. Height: you start 8 km under the surface of the lava, 450 points erupts you out of it, and 700 points reaches the edge of space at 100 km.</p>
+    <p class="legal">Listed answers use hand-made rarity tiers. Other answers are checked against Wikipedia, Wikidata, Wiktionary, WordNet, and ConceptNet, plus fan sites and databases for some prompts (AniList for anime, PokéAPI, Minecraft Wiki, Fandom, MusicBrainz, iTunes, TVmaze, Open Library, iNaturalist, and Urban Dictionary), and count if any of them confirm the answer fits. Their rarity comes from Wikipedia views in the last 30 days or word frequency, and tops out at Sky-high. Height: you start 8 km under the surface of the lava, 450 points erupts you out of it, and 700 points reaches the edge of space at 100 km.</p>
   </section>
 
 
@@ -7662,6 +7662,7 @@ const NEW_PROMPTS = [
 3 Space Needle
 3 Pufferfish
 3 Larch
+4 Sonic/sonic the hedgehog | He's a hedgehog, so he counts.
 4 Hemlock
 4 Cedar
 4 Voodoo doll
@@ -25577,6 +25578,2929 @@ const NEW_PROMPTS_2 = [
 const NEW_BASE_IDS_2=[];
 NEW_PROMPTS_2.forEach(p=>{const i=PROMPTS.length; PROMPTS.push(p); parsePrompt(p,i); NEW_BASE_IDS_2.push(i);});
 NEW_BASE_IDS_2.forEach(bi=>addVariants(bi,false));
+/* Extra answers (pop culture, anime, and odder finds) for older prompts. They are merged in after every prompt and
+   letter version already has its number, so saved games and the daily schedule stay the same. */
+const EXTRA = {
+"Name something that has a shell":`
+3 Squirtle
+3 Ninja Turtles/teenage mutant ninja turtles/tmnt
+3 Bowser
+3 Koopa Troopa/koopa
+3 Franklin/franklin the turtle
+3 Pokémon egg
+3 Gary/gary the snail
+3 M&M/m&ms
+3 Pasta shell
+4 Blastoise
+4 Cloyster
+4 Shellder
+4 Master Oogway/oogway
+4 Crush/crush from finding nemo
+4 Master Roshi | He wears a turtle shell on his back for training.
+4 Turtwig
+4 Torterra
+4 Wartortle
+4 Blue shell
+4 Tamatoa
+4 Turbo
+4 Macadamia
+4 Pot pie
+4 Bash/command line
+4 Artillery round
+4 Ravioli
+4 Shuckle
+4 Slowbro
+4 Donatello
+4 Leonardo
+4 Raphael
+4 Michelangelo
+4 Yertle the Turtle
+4 Humpty Dumpty
+4 Kinder egg
+4 Lapras
+4 Ariel's bra
+5 Gamera | A giant flying turtle from Japanese movies.
+5 Sebastian
+5 Nassarius
+5 Magic conch
+5 Omanyte
+5 Dwebble
+5 Crustle
+5 Clauncher
+5 Squirt
+5 Cecil Turtle
+5 Gas station/shell gas station
+5 Great A'Tuin | The turtle that carries Discworld through space.
+5 Lion turtle
+5 Koromon
+5 Electron
+5 Three-Tails/isobu
+5 Morla
+`,
+"Name something with teeth that isn't an animal":`
+3 Vampire
+3 Zombie
+3 Dracula
+3 Chain Chomp
+3 Electric razor
+3 Velcro
+3 Demogorgon
+3 Vampire's bite/plastic vampire fangs
+3 Wind-up teeth/chattering teeth
+3 Piranha Plant
+3 Titan/titans from attack on titan
+4 Chainsaw Man/denji
+4 Cheshire Cat's grin
+4 Victreebel
+4 Mimic
+4 Bandsaw
+4 SpongeBob
+4 Nutcracker
+4 Skeleton
+4 Skull
+4 Scarecrow's smile
+4 Jigsaw blade
+4 Boo
+4 Audrey II
+4 Bowser
+4 Venom
+4 Pennywise
+4 Gyarados
+4 Lock pick
+4 Worm gear
+4 Cake comb
+4 Hair brush
+4 Clipper/hair clippers
+4 Dentist
+4 Wolf in grandma's clothing
+4 Orthodontist's model
+4 Ryuk
+5 Samehada | Kisame's living sword in Naruto.
+5 Pochita
+5 Sukuna's stomach mouth
+5 Sarlacc
+5 Thresher
+5 Inosuke's swords
+5 Gnasher
+5 Nibbler
+5 Langoliers | Stephen King's flying mouths that eat the past.
+5 Dragon's teeth
+5 Baleen plate
+`,
+"Name something with a tail that isn't an animal":`
+3 Pikachu
+3 Goku
+3 Sonic
+3 Devil/the devil
+3 Dragon
+3 Charmander
+3 Fighter jet
+3 Cat costume
+3 Catwoman
+3 Demon
+4 Nine-Tails/kurama
+4 Naruto
+4 Saiyan/saiyans
+4 Vegeta
+4 Frieza
+4 Nightcrawler
+4 Hellboy
+4 Na'vi/avatar people
+4 Ninetales
+4 Eevee
+4 Centaur
+4 Minotaur
+4 Godzilla
+4 Pin the Tail on the Donkey
+4 Eeyore
+4 Catgirl/neko
+4 Werewolf
+4 Lucario
+4 Mewtwo
+4 Balrog
+4 Comma
+4 Speech bubble
+4 Wedding dress
+4 Mew
+5 Beerus
+5 Holo
+5 Raphtalia
+5 Reshiram
+5 Happy
+5 Miss Kobayashi's dragon maid/tohru
+5 Cauda equina
+5 Cometary globule
+5 Dress coat
+5 Swallow-tailed coat
+5 Gohan
+`,
+"Name something that has keys":`
+3 Alicia Keys
+3 Ring of keys
+3 Zelda dungeon/dungeon
+3 Locker
+3 Safe
+3 Hotel
+3 Kingdom Hearts/sora
+3 Escape room
+3 Treasure chest
+3 Diary
+3 Xylophone
+3 House
+3 Prison guard/jailer
+3 Handcuffs
+3 Music
+4 Lucy Heartfilia | She calls spirits with keys in Fairy Tail.
+4 Keyblade
+4 Hagrid
+4 Filch
+4 Coraline/coraline's button key
+4 Locke & Key
+4 Mailbox
+4 Valet
+4 Key & Peele/keegan-michael key
+4 Schroeder
+4 Public key cryptography/encryption
+4 Marimba
+4 Toy piano
+4 Legend
+4 Car dealership
+4 Realtor
+4 Building super
+4 Basketball court
+4 API
+4 St. Peter/saint peter
+4 Blockchain wallet
+4 Ignition
+4 Excel
+4 Master key
+4 Spreadsheet
+5 Gate of Babylon
+5 Millennium Key
+5 Cardcaptor Sakura
+5 Vatican flag
+5 Francis Scott Key
+5 Dulcitone
+5 Chatelaine
+5 Bluebeard's wife
+5 Janus
+5 Resident Evil mansion
+5 Comptometer
+5 JSON object
+`,
+"Name something you can fold":`
+3 Samsung Galaxy Z Fold/galaxy fold
+3 Taco
+3 Quesadilla
+3 Pizza/pizza slice
+3 Socks
+3 Omelet
+3 Nintendo DS
+3 Paper crane
+3 Glasses
+3 Treadmill
+3 Lawn chair
+3 Cot
+3 Money/dollar bill
+3 Business card
+3 Pants
+3 Towel swan
+3 Tortilla
+3 Laptop
+4 Space/space and time/spacetime
+4 Paper Mario
+4 Fortune cookie
+4 Gyoza
+4 Your hands
+4 Your legs
+4 Wonton
+4 Spring roll
+4 Samosa
+4 Onigiri
+4 Bandana
+4 Program
+4 Newspaper
+4 Poker player
+4 Card table
+4 Playpen
+4 Yoga mat
+4 Drone
+4 Camping chair
+4 Cocktail napkin
+4 Tongue
+4 Pie crust
+4 Cardigan
+4 Paper plane
+4 Ears/dog ears
+4 Business/company
+4 Katana steel
+4 Page corner
+4 Empanada
+4 Parachute
+4 Hospital corners
+4 Pop-up book
+4 Seats
+4 Accordion door
+4 Music stand
+4 Trifold
+5 Konan | She fights with origami in Naruto.
+5 Katana
+5 James Webb Space Telescope | It launched folded up inside its rocket.
+5 Tesseract
+5 Origami Yoda
+5 Kirigami
+5 Furoshiki
+5 Solar sail
+5 Brompton
+5 Crumple zone
+5 Leporello
+5 Butterfly knife
+5 Croissant dough
+`,
+"Name something with wheels that isn't a car":`
+3 Heelys
+3 Barbie camper/barbie dreamcamper
+3 Mario Kart
+3 RV
+3 Ambulance
+3 Fire truck
+3 Dumpster
+3 Food truck
+3 Ice cream truck
+3 Little Red Wagon
+3 Pickup truck
+3 Hospital bed
+3 Mystery Machine
+3 School bus
+3 Luggage
+3 Mobile home
+3 Crane
+3 Bulldozer
+3 Trailer
+4 Thomas the Tank Engine/thomas
+4 Magic School Bus
+4 Optimus Prime
+4 BB-8
+4 Zamboni
+4 Catbus
+4 Akira's bike/kaneda's bike
+4 Batpod
+4 Roomba
+4 Baby walker
+4 Library cart
+4 IV stand
+4 TV stand
+4 Tea cart
+4 Piano
+4 Lawn mower
+4 Ferris wheel
+4 Garbage can/recycling bin
+4 Parade float
+4 Penny board
+4 Toy train
+4 Creeper
+4 Grill
+4 Popemobile
+4 Cherry picker
+4 Forklift
+4 ATV
+4 Moped
+4 Sidecar
+4 Rickshaw bike
+4 Wienermobile
+4 Wheel of Fortune
+4 Tuk-tuk
+4 Dump truck
+4 Hot dog cart
+4 R2-D2
+5 Kino's motorcycle Hermes/hermes
+5 Koraidon
+5 Howl's Moving Castle
+5 Kamen Rider's bike
+5 Bath chair
+5 Docking cart
+5 Bakfiets
+5 Perambulator
+5 Pallet jack
+5 Curricle
+5 Rowing seat | The sliding seat in a rowing shell rolls on tiny wheels.
+5 Erg seat
+5 Railroad handcar
+5 Penny racer
+5 Draisine
+5 Bone shaker
+5 Trundle bed
+5 Goat cart
+5 Phaeton
+5 Gypsy wagon/vardo
+`,
+"Name something that glows or gives off its own light":`
+3 Lightsaber
+3 Pikachu
+3 Moon stickers/glow in the dark stars
+3 Rudolph's nose/rudolph
+3 Tinker Bell
+3 Iron Man/arc reactor
+3 Christmas tree/christmas lights
+3 Light-up shoes
+3 Lava lamp
+3 Computer
+3 Computer screen
+3 Torch
+3 Minecraft torch
+3 Glowstone
+3 Sparkler
+3 Super Saiyan/goku
+3 Genie
+3 Headlights
+3 Campfire
+3 Match
+3 Jack-o-lantern
+4 Kryptonite
+4 Rasengan
+4 Chidori
+4 Kamehameha
+4 Ki blast
+4 Sharingan
+4 Elsa's palace
+4 Charmander's tail/charmander
+4 Lumos
+4 Patronus
+4 Sting | Bilbo's sword, which glows blue when orcs are near.
+4 Infinity Stones
+4 Green Lantern's ring
+4 Sailor Moon's wand
+4 Navi
+4 Calcifer
+4 Kodama
+4 Lampent
+4 Chandelure
+4 Mareep
+4 Lanturn
+4 Volbeat
+4 Pulp Fiction briefcase/briefcase
+4 Radioactive waste
+4 Gamma ray burst
+4 Jukebox
+4 Power button
+4 Exit sign
+4 Traffic light
+4 Rave
+4 Glow paint
+4 Moon jelly
+4 Nebula
+4 Magma
+4 Incandescent filament
+4 Hot metal
+4 Firelink bonfire
+4 Crystal Gem
+4 Triforce
+4 Tesseract
+4 The One Ring
+4 Dr. Manhattan
+4 Comb jelly
+4 Halo/angel
+4 Toaster
+4 Stove burner
+4 Millennium Puzzle
+4 Zenitsu
+5 Tensa Zangetsu
+5 Nichirin sword
+5 Hinokami Kagura
+5 Laputa crystal
+5 Phial of Galadriel
+5 Silmaril
+5 Arkenstone
+5 Ghost Rider
+5 Jubilee
+5 Human Torch
+5 Lumiere
+5 Firebenders
+5 Alba the rabbit | A rabbit altered to glow green under blue light.
+5 GloFish
+5 Hawaiian bobtail squid
+5 Click beetle
+5 Fire opal
+5 Uranium glass
+5 Autunite
+5 St. Elmo's fire
+5 Sonoluminescence
+5 Nixie tube
+5 Jack-o'-lantern mushroom
+5 Tritium watch
+5 Strobe squid
+`,
+"Name an animal that can fly but isn't a bird":`
+4 Pegasus
+4 Toothless
+4 Dumbo
+4 Appa
+4 Charizard
+4 Dragon
+4 Golbat
+4 Pteranodon
+4 Wyvern
+4 Luna moth
+4 Monarch
+4 Firebug
+4 Crane fly
+4 Stink bug
+4 Horsefly
+4 Midge
+4 June bug
+4 Earwig
+4 Katydid
+4 Mothra
+4 Fairy
+4 Lanternfly
+4 Yellow jacket
+4 Stag beetle
+4 Water bug
+4 Whitefly
+4 Cricket
+5 Momo | Aang's winged lemur.
+5 Haku
+5 Falkor
+5 Catbus
+5 Hippogriff
+5 Buckbeak
+5 Thestral
+5 Mobula ray
+5 Anomalure
+5 Feathertail glider
+5 Parachuting spider/ballooning spider
+5 Gliding ant
+5 Paradise tree snake
+5 Hatchetfish
+5 Yi qi
+5 Sharovipteryx
+5 Rhamphorhynchus
+5 Happy
+5 Greater glider
+5 Mahogany glider
+5 Wallace's flying frog
+5 Alate
+5 Japanese flying squid
+5 Meganeura
+`,
+"Name an animal with stripes or spots":`
+4 Pink Panther
+4 Tigger
+4 Rajah
+4 Tony the Tiger
+4 Marty
+4 Pongo
+4 Nemo
+4 Daniel Tiger
+4 Hobbes
+4 Totoro
+4 Cheshire Cat
+4 Bengal cat
+4 Guinea fowl
+4 Garter snake
+4 Bass
+4 Wasp
+4 Monarch caterpillar
+4 Milk snake
+4 Quoll
+4 Spotted hyena
+4 Red panda
+4 Margay
+4 Great Dane
+4 Spotted owl
+4 Trout
+4 Koi
+4 Octopus
+4 Pig
+4 Tiger shark
+4 Leopard shark
+4 Brook trout
+4 Holstein
+4 Woodpecker
+4 Turkeyfish
+4 Lionfish
+4 King cobra
+4 Axis deer/chital
+4 Puffin
+4 Corn snake
+4 Blue-ringed octopus
+4 Hornet
+4 Zebra mussel
+5 Zeraora
+5 Electivire
+5 Spinda
+5 Aardwolf
+5 Nyala
+5 Spotted salamander
+5 Sea krait
+5 Convict cichlid
+5 Oscar
+5 Zebra finch
+5 Zebra longwing
+5 Pacarana
+5 Paca
+5 Agouti
+5 Striped possum
+5 Striped polecat
+5 Oncilla
+5 Rusty-spotted cat
+5 Cuscus
+5 Wunderpus
+5 Zebra shark
+5 Sweetlips
+5 Harlequin shrimp
+5 Harlequin bug
+5 Giant panda
+5 Bontebok
+5 Bandicoot
+5 Colorado potato beetle
+5 Knabstrupper
+5 Catahoula
+5 Picasso bug
+`,
+"Name a nocturnal animal":`
+4 Batman
+4 Totoro
+4 Umbreon
+4 Hoothoot
+4 Hedwig
+4 Noctowl
+4 Dracula
+4 Sonic
+4 Rat
+4 Chinchilla
+4 Tarantula
+4 Barn owl
+4 Great horned owl
+4 Screech owl
+4 Jaguar
+4 Tiger
+4 Caracal
+4 Lynx
+4 Flying squirrel
+4 Red panda
+4 Tasmanian devil
+4 Platypus
+4 Echidna
+4 Beaver
+4 Anteater
+4 Ocelot
+4 Boa
+4 Python
+4 Rattlesnake
+4 Salamander
+4 Toad
+4 Tree frog
+4 Crab
+4 Lobster
+4 Octopus
+4 Cricket
+4 Katydid
+4 Bedbug
+4 Silverfish
+4 Mosquito
+4 Dung beetle
+4 Jerboa
+4 Gerbil
+4 Dormouse
+4 Vampire bat
+4 Leopard gecko
+4 Crested gecko
+4 Bandicoot
+4 Catfish
+4 Eel
+4 Nurse shark
+4 Black-footed ferret
+4 Honey badger
+4 Teenager/teenagers
+5 Solenodon
+5 Pygmy possum
+5 Greater glider
+5 Potto
+5 Springhare
+5 Zorilla
+5 Olingo
+5 Olinguito
+5 Ringtail
+5 Cacomistle
+5 Margay
+5 Linsang
+5 Genet
+5 Frogmouth
+5 Night heron
+5 Thick-knee
+5 Morepork
+5 Boobook
+5 Tuatara
+5 Hippo
+5 Aardwolf
+5 Pacarana
+5 Paca
+5 Moonrat
+5 Death's-head hawkmoth
+5 Whip spider
+5 Solifuge
+5 Horseshoe crab
+5 Rakali
+5 Firefly squid
+5 Crocodile
+5 Caiman
+`,
+"Name something you'd find in a junk drawer":`
+4 Pokémon cards
+4 Beyblade
+4 Rubik's Cube
+4 Silly Bandz
+4 Yu-Gi-Oh card
+4 Old iPod
+4 Old phone
+4 Tangled earbuds
+4 Fidget spinner
+4 Business cards
+4 Expired coupon
+4 Plastic forks
+4 Straws
+4 AA batteries
+4 Random screw/screws
+4 Nails
+4 Hammer
+4 Pliers
+4 USB cable
+4 Remote
+4 Lightbulb
+4 Rubber duck
+4 Bandaids
+4 Nail clippers
+4 Hair ties
+4 Old glasses
+4 Keychain
+4 Dice
+4 Playing cards
+4 Marbles
+4 String
+4 Shoelace
+4 Golf tee
+4 Toothpicks
+4 Crayons
+4 Post office receipt
+4 Lego
+4 Ikea hex key
+4 Cat toy
+4 Dead batteries
+4 Eraser
+4 Ruler
+4 Notepad
+4 Calculator
+4 Chapstick
+4 Gum
+4 Mints
+4 Lanyard
+4 Address book
+4 Phone book
+4 Candle
+4 Tape dispenser
+4 Broken crayon
+4 Passport photo
+4 Padlock
+5 Baby teeth
+5 Skeleton key
+5 Bobbin
+5 Kazoo
+5 Whistle
+5 Fuse
+5 Film canister
+5 Luggage tag
+5 Foreign plug adapter
+5 Squished penny
+5 Pog
+5 Arcade token
+5 Subway token
+5 Grommet
+5 Curtain hook
+5 Felt pads
+5 Picture hangers
+5 Wall anchors
+5 Corn holders
+5 Cake topper
+5 Birthday number candle
+5 Carabiner
+5 Duck sauce
+5 Pet tag
+5 Hospital bracelet
+5 Friendship bracelet
+5 Thimble
+5 Watch battery
+5 Blockbuster card
+5 Guitar pick
+5 Tuning fork
+5 Mystery remote
+5 Toy soldier
+5 Spare Monopoly piece
+`,
+"Name something that comes in pairs":`
+4 Pokéballs
+4 Mario and Luigi
+4 Fred and George
+4 Lovers
+4 Tweezers
+4 Plusle and Minun
+4 Nunchucks
+4 Parents
+4 Couples
+4 Tickets
+4 Sunglasses
+4 Underwear
+4 Jeans
+4 Shorts
+4 Leggings
+4 Tights
+4 Slippers
+4 Sandals
+4 Flip-flops
+4 Cleats
+4 Heels
+4 Roller skates
+4 Goggles
+4 Handcuffs
+4 Braids
+4 Pigtails
+4 Eyebrows
+4 Cheeks
+4 Feet
+4 Arms
+4 Legs
+4 Knees
+4 Thumbs
+4 Dumbbells
+4 Pedals
+4 Speakers
+4 AirPods
+4 Walkie-talkies
+4 Wedding rings
+4 Rings
+4 Cherries
+4 Pop-Tarts
+4 Twix
+4 Kit Kats
+4 Animals on Noah's Ark/noah's ark animals
+4 Tennis partners
+4 Figure skaters
+4 Aces
+4 Headlights
+4 Wipers
+4 Oreo cookies
+4 Romeo and Juliet
+4 Peanut butter and jelly
+4 Bongos
+4 Parentheses
+4 Quotation marks
+4 Brackets
+4 Tonsils
+4 Ovaries
+4 Shoelaces
+4 Saddlebags
+4 Training wheels
+4 Curtains
+4 Nightstands
+4 Poles
+4 Fins
+4 Pliers
+4 Joy-Cons
+4 Tango dancers
+4 Rowing oars/sculls
+4 Ballet shoes
+4 Skates
+4 Antlers
+4 Horns
+5 Thing One and Thing Two
+5 Adrenal glands
+5 Parathyroids
+5 Base pairs
+5 Sai
+5 Tonfa
+5 Kama
+5 Claves
+5 Tefillin
+5 Stilts
+5 Snowshoes
+5 Epaulettes
+5 Spats
+5 Garters
+5 Candlesticks
+5 Binary pulsars
+5 Entangled particles
+5 Twin primes
+5 Alleles
+5 Gemini
+5 Pisces
+5 Panniers
+5 Shades
+5 Spurs
+`,
+"Name something that bounces":`
+4 Luffy | He's made of rubber.
+4 Mario
+4 Jigglypuff
+4 Slime/slimes
+4 Qbert
+4 Gummi Bears
+4 Trampoline park
+4 Lowrider
+4 Beyblade
+4 Kirby
+4 Goomba
+4 Koopa shell
+4 Flea
+4 Cricket
+4 Grasshopper
+4 Dodgeball
+4 Pinball
+4 Soccer ball
+4 Football
+4 Beach ball
+4 Bouncing baby/baby
+4 Balloon
+4 Water balloon
+4 Hip-hop dancer
+4 Deer
+4 Wallaby
+4 Gummy bear
+4 Pickleball
+4 Racquetball
+4 Marble
+4 Egg
+4 Lamb
+4 Knee
+4 Cheerleader
+4 Moon walker/astronaut
+4 Kickball
+4 Basketball player
+4 Curls
+4 Bobblehead
+4 Trapeze net
+4 Boomerang
+4 Mattress
+4 Bed
+4 Jeep
+4 Bubble
+4 Rubber band
+4 Stress ball
+4 Squash ball
+4 Spring shoes
+4 Laser
+5 Spoink
+5 Buu
+5 Majin Buu
+5 Rimuru | The slime hero of That Time I Got Reincarnated as a Slime.
+5 Jerboa
+5 Springtail
+5 Klipspringer
+5 Impala
+5 Sifaka
+5 Kangaroo mouse
+5 Dead cat | Wall Street slang for a short-lived stock recovery.
+5 Photon
+5 Seismic wave
+5 Sonar
+5 Bank shot
+5 Bouncing Bet
+5 Silly Putty
+5 Moon shoes
+5 Ricochet
+5 Oobleck
+5 Ultrasound
+`,
+"Name something that melts":`
+4 Olaf
+4 Frosty the Snowman/frosty
+4 Heart/your heart
+4 Ditto
+4 Muk
+4 Grimer
+4 Cotton candy
+4 S'mores
+4 Grilled cheese
+4 Fondue
+4 Ice cube
+4 Ice cream cone
+4 Slushie
+4 Milkshake
+4 Lipstick
+4 Deodorant
+4 Soap
+4 M&Ms
+4 Hershey's Kiss
+4 Kit Kat
+4 Igloo
+4 Iceberg
+4 Fudge
+4 Peanut butter
+4 Mozzarella
+4 Margarine
+4 Lard
+4 Cough drop
+4 Cannonball
+4 Lego
+4 Vinyl record
+4 Steel
+4 Copper
+4 Silver
+4 Aluminum
+4 Brain
+4 Makeup
+4 Gelato
+4 Frosting
+4 Caramel
+4 Road
+4 Wicked Witch
+4 Gummy worm
+4 Snow cone
+4 Bullet
+4 Nuclear reactor/reactor core
+4 Candy cane
+4 Dry ice
+4 Perler beads
+4 Jawbreaker
+4 Bath bomb
+4 Foundation
+4 Snowball
+4 Slime
+4 Face
+5 The T-1000
+5 Alex Mack
+5 Wax figure
+5 Icarus's wings | The Sun melted the wax that held them together.
+5 Salvador Dalí's clocks/dali's clocks
+5 Ceresin
+5 Beeswax
+5 Raclette
+5 Wax seal
+5 Glaze
+5 Enamel
+5 Core meltdown
+5 Ice hotel
+5 Cryolite
+5 Cesium
+5 Rubidium
+`,
+"Name something with a screen":`
+4 Pokédex
+4 Nintendo DS
+4 PlayStation
+4 Scouter | The eyepiece that reads power levels in Dragon Ball.
+4 Plankton's wife Karen/karen
+4 BMO | Adventure Time's living game console.
+4 TARDIS
+4 Green screen
+4 Doorbell camera/ring doorbell
+4 Elevator
+4 Airplane seat
+4 Peloton
+4 Lottery machine
+4 Slot machine
+4 iPod
+4 Chromebook
+4 Smartboard
+4 Ultrasound machine
+4 X-ray machine
+4 Digital clock
+4 Scoreboard
+4 Drive-thru menu
+4 Gas pump
+4 Tesla
+4 Camcorder
+4 Roku
+4 VR headset
+4 Wii U
+4 Steam Deck
+4 Drive-in theater
+4 Billboard
+4 Times Square
+4 Copier
+4 Printer
+4 Security system
+4 Dentist's office
+4 Fish finder
+4 Bowling alley
+4 Fitbit
+4 GoPro
+4 Drone controller
+4 Graphing calculator
+4 Erg/ergometer
+4 Sports bar
+4 Karaoke machine
+4 Aquarium
+4 Phone booth
+4 Cable news studio
+5 Pip-Boy
+5 Digivice
+5 Duel Disk
+5 PokéGear
+5 Omnitrix
+5 Teletubby | They have screens in their bellies.
+5 Death Star
+5 Geiger counter
+5 Seismograph
+5 Vectrex
+5 Virtual Boy
+5 Game Gear
+5 Wonderswan
+5 Colander
+5 Gold pan
+5 Minesweeper
+5 Tea strainer
+5 Papermaking mould
+5 Sonogram
+5 Periscope
+5 Kinescope
+5 Oculus
+`,
+"Name something you'd hang on a Christmas tree":`
+4 Pokéball ornament
+4 Baby Yoda ornament
+4 Grinch ornament
+4 Pickle | Some families hide a pickle ornament for kids to find.
+4 Paper snowflake
+4 Popsicle stick reindeer
+4 Disney ornament
+4 Cinnamon sticks
+4 Dried oranges
+4 Macaroni ornament
+4 Salt dough handprint
+4 Baby's first Christmas
+4 Hogwarts ornament
+4 Train
+4 Beads
+4 Gift card
+4 Money
+4 Elf on the Shelf
+4 Keychain
+4 Wreath
+4 Feathers
+4 Sea shells
+4 Origami crane
+4 Lego minifigure
+4 Holly
+4 Drum
+4 Dove
+4 Mittens
+5 Straw goat
+5 Blown egg
+5 Rubik's Cube ornament
+5 Beaded kugel
+5 Sugared almonds
+5 Cornucopia
+5 Springerle
+5 Moravian star
+5 Scherenschnitte
+5 Danish heart
+5 Leg lamp ornament
+5 Hallmark ornament
+5 Shiny Brite
+5 Tinsel garland
+5 Krampus
+`,
+"Name something that is yellow":`
+4 Psyduck
+4 Bart Simpson
+4 Super Saiyan hair/super saiyan
+4 Naruto's hair/naruto
+4 Winnie the Pooh
+4 Saitama's suit/saitama
+4 Woodstock
+4 Bumblebee/bumblebee the transformer
+4 Wolverine's suit/wolverine
+4 Pac-Man
+4 Isabelle
+4 Laa-Laa
+4 Belle's dress/belle
+4 Curious George's hat/man in the yellow hat
+4 Jake the Dog
+4 Lego head
+4 Snapchat
+4 McDonald's arches/mcdonald's
+4 Post-it note
+4 Caution tape
+4 Traffic light
+4 Yield sign
+4 Star
+4 Giraffe
+4 Duckling
+4 Chick
+4 Macaroni and cheese
+4 Mac and cheese
+4 Curry
+4 Mango
+4 Grapefruit
+4 Squash
+4 Popcorn
+4 Chips
+4 Pasta
+4 Honey
+4 Lemonade
+4 Beer
+4 Pee/urine
+4 Teeth
+4 Raincoat
+4 Submarine/yellow submarine
+4 Construction hat
+4 Sponge
+4 Legal pad
+4 Yellow Pages
+4 Crayon
+4 Sand
+4 Lightning bolt
+4 Tour de France jersey
+4 Warning light
+4 Fire hydrant
+4 Rubber gloves
+4 Kill Bill suit
+4 Charlie Brown's shirt/charlie brown
+4 Sunshine
+4 Bruise
+4 Ikea
+4 Nickelodeon
+4 Lion
+4 Bell pepper
+4 National Geographic
+4 Hufflepuff
+4 Snitch
+4 Marigold
+5 Zenitsu's hair/zenitsu
+5 Jolteon
+5 Zapdos
+5 Abra
+5 Ampharos
+5 Electabuzz
+5 Raichu
+5 Agumon
+5 Tails
+5 Yellow Diamond
+5 Coraline's raincoat
+5 The King in Yellow
+5 Reverse-Flash
+5 Sinestro
+5 C-3PO
+5 Brimstone
+5 Gamboge
+5 Jonquil
+5 Weld
+5 Quince
+5 Yellow warbler
+5 Eyelash viper
+5 Banana boat
+5 Yellowstone
+5 Yolk sac
+5 Ladybug blood
+5 Cowardice
+5 Citrine
+5 Topaz
+5 Custard
+5 Saffron robe
+5 Gingko leaf
+5 Turmeric latte
+5 Amarillo
+`,
+"Name a pizza topping":`
+4 Vodka sauce
+4 BBQ chicken
+4 French fries
+4 Mac and cheese
+4 Fried egg
+4 Pesto
+4 Ranch
+4 Truffle oil
+4 Taco meat
+4 Salami
+4 Oregano
+4 Parmesan
+4 Burrata
+4 Gyro meat
+4 Bulgogi
+4 Spam
+4 Zucchini
+4 Roasted red peppers
+4 Balsamic glaze
+4 Chorizo
+4 Sardines
+4 Hot dogs
+4 Cheeseburger
+4 Pickles
+5 Mayo Jaga
+5 Teriyaki chicken
+5 Mochi
+5 Banana | Banana curry pizza is a real thing in Sweden.
+5 Nutella
+5 Marshmallow
+5 Durian
+5 Reindeer
+5 Kebab
+5 Paneer
+5 Tandoori chicken
+5 Octopus
+5 Mussels
+5 Crab
+5 Escargot
+5 Lamb
+5 Duck
+5 Venison
+5 Alligator
+5 Gold leaf
+5 Peach
+5 Blueberry
+5 Peanut butter
+5 Green peas | A common topping in Brazil.
+5 Quail egg
+5 Salmon
+5 Smoked mackerel
+5 Coconut
+5 Corned beef
+5 Stilton
+5 Mustard
+5 Haggis
+5 Crickets
+`,
+"Name something you'd find in a hospital":`
+4 Grey's Anatomy doctor/meredith grey
+4 Jell-O
+4 Flowers
+4 Baby
+4 Candy striper
+4 Elevator
+4 Germs
+4 Vending machine
+4 Balloons
+4 Hand sanitizer
+4 Band-Aid
+4 Blood
+4 Chart
+4 Curtain
+4 TV
+4 Cafeteria
+4 Chapel
+4 Visitors
+4 Janitor
+4 Doctor House/dr house
+4 Pill
+4 Blanket
+4 Skeleton
+4 Blood bag
+4 Intern
+4 Paramedic
+4 Therapy dog
+4 Magazine
+4 Wristband
+4 Clipboard
+4 Nurse Joy
+4 Bill/medical bill
+4 Microscope
+4 Scrubs
+4 Newborn
+4 Pager
+5 Dr. Black Jack/black jack | A genius rogue surgeon in Osamu Tezuka's manga.
+5 Tsunade
+5 Tony Tony Chopper
+5 Kenzo Tenma
+5 Baymax
+5 Pyxis machine
+5 Code cart
+5 Biohazard bin
+5 Sharps container
+5 Isolette
+5 Linear accelerator
+5 Da Vinci robot
+5 Kidney dish
+5 Nasal cannula
+5 Call button
+5 Helipad
+5 Sphygmomanometer
+5 Retractor
+5 Rongeur
+5 Maggots
+5 Foley catheter
+5 Saline
+5 Bovie
+5 Incentive spirometer
+`,
+"Name a sound an animal makes":`
+4 Pika pika
+4 Awoo
+4 Squeal
+4 Snarl
+4 Yap
+4 Whimper
+4 Whine
+4 Cackle
+4 Rattle
+4 Trill
+4 Ruff
+4 Bow-wow
+4 Peep
+4 Chitter
+4 Pant
+4 Sing
+4 Scream
+4 Laugh
+5 Wan wan | What Japanese dogs say.
+5 Kero kero
+5 Nicker
+5 Drone
+5 Stridulation
+5 Gekker
+5 Dook | The happy noise ferrets make.
+5 Wheek
+5 Churr
+5 Skirl
+5 Pule
+5 Chortle
+5 Jug-jug
+5 Echolocation
+5 Gronk
+5 Yowl
+5 Blat
+5 Bombinate
+5 Hoo-hoo
+5 Keen
+5 Yodel
+5 Twitter
+5 Conk-la-ree
+5 Mew
+5 Cronk
+`,
+"Name a circus act or performer":`
+4 Dumbo
+4 Pomni
+4 The Greatest Showman/p.t. barnum
+4 Hisoka
+4 Buggy the Clown/buggy
+4 Aerialist
+4 Elephant
+4 Flying trapeze
+4 Fortune teller
+4 Bear on a bicycle
+4 Balloon artist
+4 Horse rider
+4 Trained seal
+4 Trampolinist
+4 Dog act
+4 Hula hooper
+4 Tumbler
+4 Robin/dick grayson | Dick Grayson grew up in a family of trapeze artists.
+5 Arlecchino
+5 Pierrot
+5 Auguste
+5 Harlequin
+5 Icarian games
+5 Perch pole
+5 Corde lisse
+5 Iron jaw
+5 Hair hanging
+5 Sharpshooter
+5 Spanish web
+5 Roman riding
+5 Liberty horses
+5 Charivari
+5 Human pincushion
+5 Bed of nails
+5 Krusty the Clown
+5 Pagliacci
+5 Emmett Kelly
+5 Slack rope
+`,
+"Name a piece of playground equipment":`
+4 Bouncy horse
+4 Basketball hoop
+4 Wobbly bridge
+4 Rope course
+4 Steering wheel
+4 Ladder
+4 Four square court
+4 Picnic table
+4 Bench
+4 Climbing dome
+4 Metal slide
+4 Swing set
+4 Treehouse
+4 Pirate ship
+4 Telescope
+5 Rocket slide
+5 Musical chimes
+5 Balance board
+5 Sway bridge
+5 Log roll
+5 Stepping pods
+5 Net climber
+5 Track ride
+5 Abacus panel
+5 Cone spinner
+5 Sand digger
+5 Basket swing
+5 Pendulum swing
+5 Supernova
+5 Adventure playground
+5 Cable ride
+5 Concrete turtle
+5 Crawl tube
+5 Turning bar
+5 Overhead ladder
+`,
+"Name a Japanese food":`
+4 Hayashi rice
+4 Naruto/narutomaki | The pink-swirled fish cake Naruto is named after.
+4 Ichiraku ramen
+4 Melon pan
+4 Katsu curry
+4 Pocky
+4 Nigiri
+4 Mochi ice cream
+4 Tamago
+4 Korokke
+4 Ramune
+4 Kit Kat
+4 Curry rice
+4 Curry bread
+4 Furikake
+4 Agedashi tofu
+4 Hibachi
+4 Temaki
+4 Inari
+4 Anko
+4 Daifuku
+4 Senbei
+4 Tsukemono
+4 Kaiseki
+4 Imagawayaki
+4 Castella
+5 Mitarashi dango
+5 Hiyashi chuka
+5 Tsukemen
+5 Zaru soba
+5 Kushikatsu
+5 Motsunabe
+5 Chankonabe | The hot pot sumo wrestlers eat to gain weight.
+5 Basashi
+5 Shirako
+5 Uni
+5 Ikura
+5 Mentaiko
+5 Tarako
+5 Takuan
+5 Nukazuke
+5 Zenzai
+5 Ozoni
+5 Osechi
+5 Hoto
+5 Champon
+5 Goya champuru
+5 Sata andagi
+5 Jingisukan
+5 Ishikari nabe
+5 Katsuobushi
+5 Dashi
+5 Yuba
+5 Konnyaku
+5 Shirataki
+5 Mozuku
+5 Botamochi
+5 Kinako
+5 Warabi mochi
+5 Kuzumochi
+5 Uiro
+5 Yatsuhashi
+5 Manju
+5 Momiji manju
+5 Aojiru
+5 Amazake
+5 Ochazuke
+5 Takikomi gohan
+5 Sekihan
+5 Miso katsu
+5 Hitsumabushi
+5 Tebasaki
+5 Ebi furai
+5 Menchi katsu
+5 Napolitan
+5 Doria
+5 Ikayaki
+5 Horumonyaki
+5 Hiyayakko
+5 Tonjiru
+5 Nikujaga
+5 Kinpira
+5 Chikuwa
+5 Kamaboko
+5 Hanpen
+5 Satsuma-age
+`,
+"Name a famous dog from a book, movie, or show":`
+4 Akamaru
+4 Inuyasha | Half dog demon.
+4 Jake the Dog/jake
+4 Doge
+4 Cheems
+4 Perrito
+4 Frankenweenie/sparky
+4 Isabelle
+4 Percy Jackson's Mrs. O'Leary/mrs o'leary
+4 Cerberus
+4 Fluffy
+4 Sirius Black
+4 Rowlf
+4 K9
+4 Dogmeat
+4 Lucky
+4 Rebound
+4 Balto
+4 Benji
+4 Rin Tin Tin
+4 Cujo
+4 Charlie
+4 Marmaduke
+4 White Fang
+4 Hank
+4 Chase
+4 Marshall
+4 Rubble
+4 Skye
+4 Zuma
+4 Rocky
+4 Everest
+4 Martha/martha speaks
+4 McGruff
+4 Underdog
+4 Huckleberry Hound
+4 Droopy
+4 Scrappy-Doo
+4 Comet
+4 Eddie
+4 Vincent
+4 Duke
+4 Gidget
+4 Snowball
+4 Isle of Dogs' Chief/chief
+4 Spuds MacKenzie
+4 Taco Bell dog
+4 Biscuit
+4 Harry the Dirty Dog
+4 Good Dog, Carl/carl
+4 Winn-Dixie
+4 Shiloh
+4 Sounder
+4 Dog Man
+4 Bingo
+4 Porkchop
+4 Spot
+4 Mr. Peabody
+4 Zero
+4 Trusty
+4 Bruno
+4 Percy
+4 Little Brother
+4 Dante
+4 Einstein
+4 Laika
+4 Petey
+4 Cosmo
+5 Pochita
+5 Menchi
+5 Pakkun
+5 Iggy | The Boston terrier in JoJo's Bizarre Adventure.
+5 Black Hayate
+5 Plue
+5 Tadakichi
+5 Sadaharu
+5 Koromaru
+5 Amaterasu
+5 Repede
+5 Poochy
+5 Barkspawn
+5 Dogamy
+5 Annoying Dog
+5 Lesser Dog
+5 Huan | The great hound in Tolkien's The Silmarillion.
+5 Tock | The watchdog in The Phantom Tollbooth.
+5 Sandy
+5 Asta
+5 Laddie
+5 Cafall
+5 Timmy
+5 Jip
+5 Pilot
+5 Kashtanka
+5 Dogtanian
+5 Muttley
+5 Snitter
+5 Mouse
+5 Oberon
+5 Seymour
+5 Ghost
+5 Grey Wind
+5 Nymeria
+5 Mr. Muggles
+`,
+"Name a superhero or supervillain":`
+4 Saitama/one punch man
+4 Deku
+4 All Might
+4 Sailor Moon
+4 Gwenpool
+4 Bakugo
+4 Todoroki
+4 Miles Morales
+4 Spider-Gwen/ghost spider
+4 Kamala Khan/ms marvel
+4 Invincible
+4 Omni-Man
+4 Homelander
+4 Starlight
+4 Hit-Girl
+4 Kick-Ass
+4 Megamind
+4 Metro Man
+4 Frozone
+4 Mr. Incredible
+4 Elastigirl
+4 Dash
+4 Violet
+4 Jack-Jack
+4 Syndrome
+4 Captain Underpants
+4 Danny Phantom
+4 Static Shock
+4 Robin
+4 Nightwing
+4 Starfire
+4 Raven
+4 Beast Boy
+4 Cyborg
+4 Poison Ivy
+4 Scarecrow
+4 Rocket Raccoon
+4 Groot
+4 Star-Lord
+4 Gamora
+4 Drax
+4 Nebula
+4 Mantis
+4 Falcon
+4 Winter Soldier
+4 War Machine
+4 Vision
+4 Quicksilver
+4 Shang-Chi
+4 She-Hulk
+4 Captain Marvel
+4 Wasp
+4 Professor X
+4 Jean Grey
+4 Rogue
+4 Gambit
+4 Nightcrawler
+4 Iceman
+4 Colossus
+4 Kitty Pryde
+4 Jubilee
+4 Cable
+4 Domino
+4 Silver Surfer
+4 Mister Fantastic
+4 Invisible Woman
+4 Human Torch
+4 The Thing
+4 Punisher
+4 Elektra
+4 Luke Cage
+4 Jessica Jones
+4 Iron Fist
+4 Blade
+4 Ghost Rider
+4 Namor
+4 Hela
+4 Killmonger
+4 Kang
+4 Mysterio
+4 Vulture
+4 Electro
+4 Rhino
+4 Lizard
+4 Sandman
+4 Carnage
+4 Kingpin
+4 Supergirl
+4 Batgirl
+4 Batwoman
+4 Green Arrow
+4 Black Canary
+4 Martian Manhunter
+4 Hawkgirl
+4 Zatanna
+4 Constantine
+4 Rorschach
+4 Dr. Manhattan
+4 Ozymandias
+4 Hellboy
+4 Spawn
+4 The Mask
+4 The Tick
+4 Darkwing Duck
+4 Powerpuff Girls/blossom/bubbles/buttercup
+4 Mojo Jojo
+4 Teen Titans
+4 Ladybug/miraculous ladybug
+4 Cat Noir
+4 Mermaid Man
+4 Barnacle Boy
+4 Radioactive Man
+4 Bananaman
+5 Uraraka
+5 Aizawa/eraserhead
+5 Endeavor
+5 Shigaraki
+5 Dabi
+5 Himiko Toga/toga
+5 All For One
+5 Hawks
+5 Mirko
+5 Genos
+5 Fubuki
+5 Garou
+5 Boros
+5 Mumen Rider
+5 Astro Boy
+5 Kamen Rider
+5 Ultraman
+5 Tuxedo Mask
+5 Tiger & Bunny's Kotetsu/wild tiger
+5 Icon
+5 Firestorm
+5 Booster Gold
+5 Plastic Man
+5 The Question
+5 Elongated Man
+5 Animal Man
+5 Metamorpho
+5 Starman
+5 Vixen
+5 Huntress
+5 Cassandra Cain
+5 Stephanie Brown
+5 Damian Wayne
+5 Red Hood
+5 Deathstroke
+5 Ra's al Ghul
+5 Clayface
+5 Mad Hatter
+5 Killer Croc
+5 Man-Bat
+5 Mister Mxyzptlk
+5 Gorilla Grodd
+5 Captain Cold
+5 Captain Boomerang
+5 King Shark
+5 Polka-Dot Man
+5 Ratcatcher
+5 Peacemaker
+5 Bloodsport
+5 Vigilante
+5 Dogwelder
+5 Condiment King
+5 Kite Man
+5 Calendar Man
+5 Egghead
+5 Beta Ray Bill
+5 Howard the Duck
+5 Throg
+5 Nova
+5 Quasar
+5 Sentry
+5 Hercules
+5 Wonder Man
+5 Wiccan
+5 Hulkling
+5 Kate Bishop
+5 America Chavez
+5 Ironheart
+5 Moon Girl
+5 Devil Dinosaur
+5 Dazzler
+5 Longshot
+5 Psylocke
+5 Bishop
+5 Forge
+5 Magik
+5 Emma Frost
+5 Mister Sinister
+5 Apocalypse
+5 Dormammu
+5 Mephisto
+5 Annihilus
+5 Ego
+5 Stilt-Man
+5 The Spot
+5 Hypno-Hustler
+5 Big Wheel
+5 Batroc
+5 Paste-Pot Pete
+5 Atom Eve
+5 Allen the Alien
+5 Savage Dragon
+5 Witchblade
+5 The Maxx
+5 Hancock
+5 Darkman
+5 Meteor Man
+5 Condorman
+5 Zoom
+5 Captain Planet
+5 Space Ghost
+5 Birdman
+5 Freakazoid
+5 Earthworm Jim
+5 Toxic Avenger
+5 Mightor
+5 El Chapulín Colorado
+5 Kaiketsu Zubat
+`,
+"Name a mythical creature":`
+4 Loch Ness Monster/nessie
+4 Jackalope
+4 Mothman
+4 Jersey Devil
+4 Nine-tailed fox/kurama
+4 Godzilla
+4 Oni
+4 Shinigami
+4 Hippogriff
+4 Thestral
+4 House elf
+4 Orc
+4 Hobbit
+4 Ent
+4 Dementor
+4 Boggart
+4 Niffler
+4 Tooth Fairy
+4 Easter Bunny
+4 Santa Claus
+4 Zombie
+4 Ghost
+4 Ghoul
+4 Demon
+4 Angel
+4 Imp
+4 Pixie
+4 Nymph
+4 Dwarf
+4 Giant
+4 Ogre
+4 Cerberus
+4 Leviathan
+4 Behemoth
+4 Sea serpent
+4 Gargoyle
+4 Headless Horseman
+4 Grim Reaper
+4 Boogeyman
+4 Abominable Snowman
+4 Skinwalker
+4 Slenderman
+4 Cthulhu
+4 Succubus
+4 Sandman
+4 Krampus
+4 Baba Yaga
+4 Cupid
+4 Dryad
+4 Faun
+4 Titan
+4 Poltergeist
+4 Doppelgänger
+4 Nightmare
+4 Changeling
+4 Brownie
+4 Sprite
+4 Will-o'-the-wisp
+4 Cadborosaurus
+4 Yokai
+4 Tanuki
+4 Lamia
+4 Scylla
+4 Charybdis
+4 Fury
+4 Hippocampus
+4 Nemean lion
+4 Jormungandr
+4 Fenrir
+4 Sleipnir
+4 Valkyrie
+4 Nidhogg
+5 Nekomata
+5 Bakeneko
+5 Rokurokubi
+5 Yuki-onna
+5 Kuchisake-onna
+5 Teke Teke
+5 Noppera-bō/noppera-bo
+5 Karakasa | A haunted umbrella that hops on one leg.
+5 Tsukumogami
+5 Gashadokuro
+5 Umibōzu/umibozu
+5 Nue
+5 Shishi
+5 Komainu
+5 Zashiki-warashi
+5 Akaname
+5 Kamaitachi
+5 Hone-onna
+5 Nurikabe
+5 Inugami
+5 Yamata no Orochi/orochi
+5 Tsuchinoko
+5 Jiangshi
+5 Pixiu
+5 Nian
+5 Huli jing
+5 Gumiho
+5 Dokkaebi
+5 Haetae
+5 Bulgasari
+5 Penanggalan
+5 Manananggal
+5 Tikbalang
+5 Kapre
+5 Krasue
+5 Pontianak
+5 Leyak
+5 Barong
+5 Rangda
+5 Vetala
+5 Rakshasa
+5 Yali
+5 Makara
+5 Yaksha
+5 Huma
+5 Peri
+5 Div
+5 Ghul
+5 Shedu
+5 Lamassu
+5 Anzu
+5 Bahamut
+5 Buraq
+5 Nasnas
+5 Shahmaran
+5 Domovoi
+5 Rusalka
+5 Leshy
+5 Kikimora
+5 Vodyanoy
+5 Zmey
+5 Firebird
+5 Alkonost
+5 Strigoi
+5 Lindworm
+5 Draugr
+5 Huldra
+5 Nisse
+5 Tomte
+5 Fossegrim
+5 Ratatoskr
+5 Audhumla
+5 Wolpertinger
+5 Tatzelwurm
+5 Lorelei
+5 Nachzehrer
+5 Erlking
+5 Melusine
+5 Cù-sìth/cu sith
+5 Cait sith
+5 Púca/pooka
+5 Dullahan
+5 Redcap
+5 Spriggan
+5 Knocker
+5 Grindylow
+5 Jenny Greenteeth
+5 Black Shuck
+5 Barghest
+5 Afanc
+5 Questing Beast
+5 Bonnacon
+5 Catoblepas
+5 Peryton
+5 Mongolian death worm
+5 Tokoloshe
+5 Grootslang
+5 Mokele-mbembe
+5 Adze
+5 Anansi
+5 Aido Hwedo
+5 La Llorona
+5 El Cucuy
+5 Alebrije
+5 Ahuizotl
+5 Cipactli
+5 Camazotz
+5 Alux
+5 Curupira
+5 Saci
+5 Boitatá
+5 Mapinguari
+5 Nahual
+5 Squonk
+5 Hodag
+5 Hidebehind
+5 Snallygaster
+5 Champ
+5 Ogopogo
+5 Flatwoods Monster
+5 Fresno nightcrawler
+5 Dover Demon
+5 Drop bear
+5 Yowie
+5 Taniwha
+5 Adaro
+5 Cactus cat
+5 Axehandle hound
+5 Splintercat
+5 Agropelter
+5 Fur-bearing trout
+5 Vegetable Lamb of Tartary | A plant people once thought grew sheep.
+`,
+"Name something that spins":`
+4 Sonic
+4 Rasengan
+4 Tasmanian Devil/taz
+4 Neji | His Rotation defense is a spinning dome of chakra.
+4 Hitmontop
+4 Zoro/oni giri
+4 Wonder Woman
+4 Sharingan
+4 Krusty Krab sign
+4 Head/your head
+4 DVD logo
+4 Spin class
+4 Ballerina in a music box
+4 Minecraft mob spawner
+4 Aang
+4 Record player
+4 Crash Bandicoot
+4 Slot machine reels
+4 Screwdriver
+4 Spiral galaxy
+4 Skater
+4 Jupiter
+4 Saturn
+4 Electric toothbrush
+4 Fishing reel
+4 Coffee grinder
+4 Ball on a finger
+4 Saw
+4 Kebab/gyro meat/doner kebab
+4 News story
+4 Politician/spin doctor
+4 Loading icon/loading wheel
+4 Beach ball of death
+4 Sufi dancer
+4 Sushi conveyor
+4 Rotating restaurant
+4 Rollerblade wheel
+4 Curveball
+4 Spin the bottle bottle
+4 Wash cycle
+4 Oar blade
+4 Ergometer flywheel/erg flywheel
+5 Spinjitzu/ninjago
+5 Johnny Joestar's fingernails
+5 Gyro Zeppeli's steel balls/steel ball
+5 Gurren Lagann
+5 Ty Lee
+5 Kirby's tornado
+5 Zelda's spin attack/link's spin attack
+5 Donphan
+5 Claydol
+5 Whirlipede
+5 Rotisserie oven
+5 Frisbee golf disc
+5 Fire poi
+5 Humming top
+5 Astrolabe
+5 Ultracentrifuge
+5 Rotifer
+5 Accretion disk
+5 Tippy top
+5 Tea whisk
+5 Quern
+5 Wankel rotor
+5 Gyro drop
+5 Zoetrope strip
+5 Auger bit
+`,
+"Name something red (that isn't a food)":`
+4 Sharingan
+4 Akatsuki clouds/akatsuki
+4 Luffy's vest/luffy
+4 Charmeleon
+4 Magikarp
+4 Scizor
+4 Red from Pokémon
+4 Knuckles
+4 Among Us crewmate/red is sus
+4 Hellboy
+4 Daredevil
+4 Scarlet Witch
+4 Kaneda's jacket
+4 Ariel's hair
+4 Merida's hair
+4 Ron Weasley's hair
+4 Gryffindor
+4 Sith lightsaber/lightsaber
+4 Red Sox
+4 Chicago Bulls
+4 Yu-Gi-Oh Slifer/slifer
+4 Raphael's mask
+4 Deadpool suit
+4 Red Power Ranger
+4 Fire alarm
+4 Emergency exit
+4 Do not enter sign
+4 Firework
+4 Swiss flag
+4 Turkish flag
+4 UNO card
+4 Monopoly hotel
+4 Chess piece
+4 Ace of hearts
+4 Queen of Hearts
+4 Taylor Swift's Red/red album
+4 Supreme logo
+4 Coke
+4 Pinterest
+4 Tinder flame
+4 Beats headphones
+4 Converse
+4 Jordan 1s
+4 Wine stain
+4 Scar
+4 Tomato frog
+4 Tabasco cap
+4 Rooster comb
+4 Red Ranger
+5 Inuyasha's robe/fire rat robe
+5 Vash's coat
+5 Edward Elric's coat
+5 Alucard
+5 Asuka's plugsuit/asuka
+5 Eva Unit-02
+5 Erza's hair/erza
+5 Shanks's hair/shanks
+5 Gaara's hair
+5 Kurama's fur
+5 Kaguya's eyes
+5 Char's Zaku/char's zaku
+5 Red Comet
+5 Moltres
+5 Groudon
+5 Ho-Oh
+5 Todoroki's hair
+5 Redstone
+5 Netherrack
+5 Crimson fungus
+5 Strider
+5 Red XIII
+5 Meat Boy
+5 Pyro
+5 Crimson Chin
+5 Crimson rosella
+5 Vermilion flycatcher
+5 Sockeye salmon
+5 Christmas Island crab
+5 Ochre
+5 Alizarin
+5 Lac
+5 Sanguine chalk
+5 Annatto
+`,
+"Name something in a school backpack":`
+4 Naruto headband
+4 Switch/nintendo switch
+4 Death Note
+4 Manga
+4 Plushie
+4 Funko Pop
+4 Pin
+4 Beyblade
+4 Switch game
+4 Moldy sandwich
+4 Field trip form
+4 Old lunch
+4 Spare socks
+4 Phone charger
+4 Squishmallow
+4 Loose change
+4 Sand
+4 Pencil shavings
+4 Friendship bracelets
+4 Boba
+4 Gum wrapper
+4 Hoodie
+4 College brochure
+4 Crew spandex/unisuit
+4 Oar keychain
+4 Newspaper
+4 Press badge
+4 Camera
+4 Magic: The Gathering cards
+4 Anime keychain
+4 Sketchbook
+4 Juice box
+4 Bento
+4 Test I failed/failed test
+4 Doctor's note
+5 Doraemon
+5 Kuromi pencil case
+5 Megaminx
+5 Pyraminx
+5 Cube timer
+5 Cube lube
+5 Transcript
+5 Dora's map
+5 Grappling hook
+5 Tamagotchi
+5 Homework my dog ate
+5 Pokédex
+5 Time-Turner
+`,
+"Name something that's sticky":`
+4 Spider-Man's hands/spider-man
+4 Spider-Man's web
+4 Gum-Gum fruit
+4 Goodra
+4 Goomy
+4 Flubber
+4 Venom
+4 Muk
+4 Catchy song/earworm
+4 Tape ball
+4 Sushi rice
+4 Sweaty legs on a car seat
+4 Honeycomb toffee
+4 Mango sticky rice
+4 Post-it
+4 Katamari | The ball that rolls up everything it touches.
+4 Subway pole
+4 Bar floor
+4 Minecraft honey block
+4 Sticky piston
+4 Situation
+4 Chewed gum
+4 Movie seat
+4 Syrupy pancakes
+4 Boba
+4 Fruit snacks
+4 Pixy Stix
+4 Ring Pop
+4 Jelly donut
+4 Krazy Glue
+4 Nail polish
+4 Contact paper
+4 Humidity
+4 Fingers
+5 Hisoka's Bungee Gum/bungee gum | It has the properties of both rubber and gum.
+5 Mineta's hair/mineta
+5 Seccotine
+5 Sticky Fingers
+5 Elastoplast
+5 Sliggoo
+5 Tacky glue
+5 Wax strip
+5 Tar pit/la brea tar pits
+5 Tar Baby
+5 Cling film
+5 Velvet worm
+5 Limpet
+5 Starfish
+`,
+"Name something made of glass":`
+4 Elsa's slipper
+4 Apple Store
+4 Apple Cube
+4 Snape's potion bottle
+4 Genie lamp
+4 Time-Turner
+4 Charlie's Great Glass Elevator/great glass elevator
+4 Glass Onion
+4 Snow White's coffin
+4 Crystal slipper
+4 Love potion bottle
+4 Nintendo Switch screen
+4 Ant farm
+4 Sunglasses
+4 Aquarium tunnel
+4 Fruit bowl
+4 Teapot
+4 Candle jar
+4 Sliding door
+4 Ramune bottle
+4 Message in a bottle
+5 Ramune marble
+5 Murano glass
+5 Estus Flask
+5 Glass Joe
+5 Mr. Glass
+5 Laputa dome
+5 Edo kiriko
+5 Furin/furin wind chime
+5 Harry's prophecy orb/prophecy orb
+5 Dewar flask
+5 Leyden jar
+5 Cloud chamber
+5 Lens of Truth
+5 Geissler tube
+5 Chihuly sculpture
+5 Glass sponge
+5 Diatom
+5 Obsidian blade
+5 Tektite
+5 Pele's hair | Thin strands of volcanic glass named for the Hawaiian goddess.
+5 Magnifier
+5 Crystal skull
+5 Looking glass
+`,
+"Name something you plug in":`
+4 Pikachu
+4 Nintendo Switch dock
+4 Electric guitar amp
+4 Tesla
+4 Plug-in air freshener
+4 Evangelion/eva unit
+4 Gaming PC
+4 LED lights
+4 Easy-Bake Oven
+4 DJ booth
+4 Aux cord
+4 Headset
+4 Yankee Candle
+4 Glade Plug-In
+4 Hard drive
+4 Webcam
+4 Electric violin
+4 Karaoke machine
+4 Inflatable Santa
+4 Christmas village
+4 Model train
+4 Electric skateboard
+4 E-bike
+4 Hoverboard
+4 iPad
+4 Kindle
+4 AirPods
+4 Apple Watch
+4 Smart speaker/alexa
+4 Google Home
+4 Curling tongs
+4 Snow cone machine
+4 Chocolate fountain
+4 Cotton candy maker
+4 Bath plug/bathtub stopper
+4 Earplugs
+4 Spark plug
+4 Ring doorbell
+4 VCR
+4 Nintendo 64
+4 GameCube
+4 Robot dog
+4 Neo in The Matrix/neo
+5 Rotom
+5 Porygon
+5 BMO
+5 WALL-E
+5 Chobits' Chi/chi
+5 Entry plug
+5 Serial Experiments Lain's Navi
+5 Memory card
+5 Bubble lamp
+5 Electric organ
+5 Iron lung
+5 Tape deck
+5 Player piano
+5 Edison bulb
+5 Telegraph
+5 Phonograph
+5 Gel electrophoresis box
+5 Vacuum sealer
+5 Egg incubator
+5 Waffle cone maker
+5 Aquaponics pump
+5 Warming drawer
+5 Trouser press
+5 Mosquito lamp
+5 Heated toilet seat
+5 Washlet
+`,
+"Name something with buttons":`
+4 Scouter
+4 Death Star
+4 Pokédex
+4 Pokéball
+4 Dexter's lab
+4 TARDIS
+4 Beyblade launcher
+4 Build-A-Bear
+4 Sackboy
+4 Olaf
+4 Frosty
+4 Mii
+4 DDR mat
+4 Gingerbread man
+4 Talking toy
+4 Tickle Me Elmo
+4 Easy button
+4 Ejector seat
+4 Nintendo 64
+4 PSP
+4 Wii remote
+4 Joy-Con
+4 Gashapon
+4 Claw machine
+4 Flip phone
+4 Detective's trench coat
+4 Grandma's sweater
+4 Corduroy | The teddy bear who lost a button.
+4 Harry Styles's cardigan
+4 Rowing SpeedCoach
+4 Stackmat timer
+4 Cube timer
+4 Erg monitor/erg
+4 Barong
+4 Car dashboard
+4 Tape recorder
+4 Belly/belly button
+4 Lie detector
+4 Roomba
+4 Bidet
+4 Garage remote
+4 Smoke detector
+4 Blood sugar monitor
+5 Bop It Extreme
+5 Omnitrix
+5 Digivice
+5 Duel Disk
+5 Sailor Moon's compact
+5 Light Yagami's watch
+5 Hitman's remote
+5 Gadget's hat
+5 Henshin belt
+5 Other Father
+5 Raggedy Ann
+5 Lalaloopsy
+5 Button eyes doll
+5 Voodoo doll
+5 Dr. No's table
+5 Wonkavator
+5 Portal's big red button/portal
+5 Stanley Parable
+5 Curious George's elevator
+5 Squeezebox
+5 Hanbok
+5 Tang jacket
+5 Samue
+5 Gakuran | The boys' school uniform you see in anime.
+5 Barbour jacket
+5 Cassette deck
+5 Chess clock
+5 Metronome
+`,
+"Name something you'd see at an airport":`
+4 Pokémon Center store
+4 Pikachu jet
+4 Dog in a carrier
+4 Lost kid
+4 Home Alone's Kevin/kevin mccallister
+4 Celebrity
+4 Business person
+4 Kids running
+4 People sleeping
+4 Barefoot people
+4 Sushi
+4 Pretzel stand/auntie anne's
+4 Compression socks
+4 Shoes in a bin
+4 Tiny shampoo
+4 Confiscated water bottle
+4 Sports team
+4 Rowing team
+4 Oars
+4 Surfboard
+4 Instrument case
+4 Cat
+4 K-pop fans
+4 Paparazzi
+4 Love confession/airport proposal
+4 Reunion/hugging
+4 Welcome home sign
+4 Clock
+4 Map
+4 Piano
+4 Art
+4 Cologne
+4 Toblerone | Duty-free's favorite candy bar.
+4 Magazine
+4 Overpriced water
+4 Chick-fil-A
+4 McDonald's
+4 Security line
+4 Pat-down
+4 Pigeon
+4 Passport control
+4 Flight board
+4 Emotional support animal
+4 Emotional support peacock
+5 Hello Kitty jet/hello kitty plane
+5 Rolling suitcase scooter
+5 Blucifer | The giant blue horse statue at Denver's airport.
+5 Gargoyle
+5 Jewel waterfall
+5 Tom Hanks in The Terminal
+5 Cinnabon
+5 Sniffer beagle
+5 Tarmac bus
+5 Catering lift
+5 Snow plow
+5 Noise cones
+5 Barf bag
+5 Safety card
+5 Chime
+5 Fuel smell
+5 Tug bar
+5 Airport code
+5 Contrail
+5 Prayer room
+5 Iris scanner
+5 Puffer machine
+`,
+"Name something at a wedding":`
+4 Runaway bride
+4 Corpse bride
+4 Crying mom
+4 Objection/someone objecting
+4 Taylor Swift song
+4 Ex-boyfriend
+4 Flash mob
+4 Cake smash
+4 Kids table
+4 Chocolate fountain
+4 Photo album
+4 Disposable cameras
+4 Espresso martini
+4 Shrimp cocktail
+4 Slideshow
+4 Hashtag
+4 Tissues
+4 Aunt
+4 Uncle
+4 Macarena
+4 Cupid Shuffle
+4 Conga line
+4 Limbo
+4 Pigs in a blanket
+4 Slow dance
+4 Barn
+4 Beach
+4 Vineyard
+4 Elvis impersonator
+4 Horse and carriage
+4 Wedding singer
+4 Karaoke
+4 High heels
+4 Flip-flop basket
+4 Umbrella
+4 Rain
+4 Hangover
+4 Ring pillow
+4 Dog ring bearer/dog
+4 Flower arch
+4 Fairy lights
+4 Mariachi band
+4 Lion dance
+4 Firecrackers
+4 Double happiness sign
+4 Tea
+4 Dress shoes
+4 Pearl necklace
+4 Earrings
+4 Hair spray
+4 Bobby pins
+4 Nail polish
+4 Love letter
+5 Red Wedding
+5 Shrek | He crashes Fiona's wedding.
+5 Ursula as Vanessa
+5 Princess Bride priest/mawwiage
+5 Uchikake
+5 San-san-kudo sake cups
+5 Hikidemono
+5 Tsunokakushi
+5 Elf
+5 Naruto and Hinata
+5 Chapel
+5 Hatbox
+5 Pocket square
+5 Petticoat
+5 Train bearer
+5 Chalkboard sign
+5 Glass breaking
+5 Shoe game
+5 Hava Nagila
+5 Pinning money
+5 Lace
+5 Baby's breath
+`,
+"Name a fictional place":`
+4 Grand Line
+4 Wano/wano country
+4 Soul Society
+4 Hueco Mundo
+4 U.A. High School/ua high
+4 Hidden Sand Village/sunagakure
+4 Paradis Island/paradis
+4 Wall Maria
+4 Tokyo-3
+4 Cloud City
+4 Alola
+4 Hoenn
+4 Sinnoh
+4 Unova
+4 Kalos
+4 Galar
+4 Paldea
+4 The Spirit World/spirit world
+4 Ba Sing Se
+4 Republic City
+4 Southern Water Tribe
+4 Elbaf
+4 Skypiea
+4 Mount Doom
+4 Helm's Deep
+4 Platform 9¾/platform nine and three quarters
+4 Ministry of Magic
+4 Honeydukes
+4 The Burrow
+4 Godric's Hollow
+4 Beauxbatons
+4 Durmstrang
+4 Attilan
+4 Krypton
+4 Xandar
+4 Knowhere
+4 Titan
+4 Sanctum Sanctorum
+4 Xavier's School
+4 Batcave
+4 Arkham Asylum
+4 Star City
+4 Central City
+4 Equestria
+4 Ponyville
+4 Care-a-Lot
+4 Smurf Village
+4 Danville
+4 Royal Woods
+4 Townsville
+4 Peach Creek
+4 Retroville
+4 Dimmsdale
+4 Amity Park
+4 Bluffington
+4 Elmore
+4 Beach City
+4 The Boiling Isles
+4 Amphibia
+4 Auradon
+4 Isle of the Lost
+4 East High
+4 Degrassi
+4 Wonka Factory
+4 Pride Rock
+4 Pride Lands
+4 Zion
+4 Hogsmeade Station
+4 Super Mario Galaxy
+4 Rainbow Road
+4 Delfino Plaza/isle delfino
+4 Aperture Science
+4 Black Mesa
+4 City 17
+4 Hyrule Castle
+4 Kakariko Village
+4 Lumiose City
+4 Pelican Town | The town in Stardew Valley.
+4 Hallownest
+4 Teyvat
+4 Liyue
+4 Inazuma
+4 Runeterra
+4 Piltover
+4 Zaun
+4 Demacia
+4 Bloxburg
+4 Tilted Towers
+4 The Nether/nether
+4 The End
+4 Los Pollos Hermanos
+4 Bada Bing
+4 The Good Place
+4 Schitt's Creek
+4 Cicely
+4 Litchfield
+4 Capeside
+4 Rosewood
+4 Tree Hill
+4 Bluebell
+4 Dillon
+4 Nuketown
+4 San Fransokyo
+4 Corona
+4 DunBroch
+4 Thneedville
+4 Nool
+4 Oompaland/loompaland
+4 Aslan's Country
+4 Castle Black
+4 Dorne
+4 Braavos
+4 Dragonstone
+4 Highgarden
+4 Capitol
+4 District 13
+4 The Glade
+4 Divergent's Dauntless compound
+4 Shiz University
+4 Camp Jupiter
+4 New Rome
+4 Camp Crystal Lake
+4 Elm Street
+4 Hill House
+4 Overlook Hotel
+4 Bates Motel
+5 Amestris
+5 Xerxes
+5 Drachma
+5 Fiore
+5 Magnolia Town
+5 Greed Island
+5 Yorknew City
+5 Heavens Arena
+5 Whale Island
+5 Zoldyck Estate
+5 Dark Continent
+5 Marineford
+5 Enies Lobby
+5 Water 7
+5 Alabasta
+5 Dressrosa
+5 Sabaody
+5 Zou
+5 Laugh Tale
+5 Karakura Town
+5 Las Noches
+5 Namek | The home planet of Piccolo's people in Dragon Ball.
+5 Planet Vegeta
+5 Kame House
+5 Capsule Corp
+5 Hyperbolic Time Chamber
+5 Infinity Castle
+5 Butterfly Mansion
+5 Yoshiwara
+5 Mugen Train
+5 Aincrad
+5 Alfheim Online
+5 Axel
+5 Lugunica
+5 Orario
+5 Snowdin
+5 Hotland
+5 Morioh
+5 NERV Headquarters
+5 Shiganshina
+5 Marley
+5 Liberio
+5 Kamino
+5 Kashyyyk
+5 Mustafar
+5 Jakku
+5 Scarif
+5 Mandalore
+5 Coraline's Other World/other world
+5 Laketown
+5 Erebor
+5 Mirkwood
+5 Bag End
+5 Fangorn
+5 Númenor/numenor
+5 Valinor
+5 Gondolin
+5 Beleriand
+5 Roshar
+5 Scadrial
+5 Luthadel
+5 Hallandren
+5 Imardin
+5 Fillory
+5 Brakebills
+5 Cittàgazze
+5 Caraval
+5 Faerûn
+5 Waterdeep
+5 Baldur's Gate
+5 Barovia
+5 Eorzea
+5 Midgar
+5 Gaia
+5 Spira
+5 Zanarkand
+5 Ivalice
+5 Balamb Garden
+5 Yharnam
+5 Lordran
+5 The Lands Between
+5 Anor Londo
+5 Dunwall
+5 Kirkwall
+5 Thedas
+5 Ferelden
+5 Citadel
+5 Omega
+5 Karnaca
+5 Arstotzka
+5 Revachol
+5 Wuhu Island
+5 Dream Land
+5 Popstar
+5 Zebes
+5 Corneria
+5 Mobius
+5 Green Hill Zone
+5 Angel Island
+5 Station Square
+5 Wumpa Island
+5 Bob-omb Battlefield
+5 Big Boo's Haunt
+5 Dinosaur Land
+5 Skyloft
+5 Termina
+5 Clock Town
+5 Koholint Island
+`
+};
+PROMPTS.forEach(p=>{
+  if(p.baseIdx!==undefined||!EXTRA[p.q]) return;
+  const t={a:EXTRA[p.q],s:p.s}; parsePrompt(t,-1);
+  const merge=(q,list)=>{q.answers.push(...list); q.crowd=[...q.answers].sort((a,b)=>a.tier-b.tier||a.order-b.order); q.crowd.forEach((e,i)=>e.rank=i+1);};
+  t.answers.forEach((e,i)=>e.order=1000+i);
+  merge(p,t.answers);
+  PROMPTS.forEach(v=>{if(v.baseIdx===p.id){const ok=t.answers.filter(e=>e.keys.some(k=>fitsLetter(v.rule,k,v.person))); if(ok.length) merge(v,ok);}});
+});
 const baseOf=i=>PROMPTS[i].baseIdx===undefined?i:PROMPTS[i].baseIdx;
 function lev(a,b,cap){
   if(Math.abs(a.length-b.length)>cap) return 99;
@@ -26397,7 +29321,7 @@ Object.assign(WEB,{"Name an anime or manga term": {"h": "anime", "any": ["anime"
 "Name a filmmaking term": {"h": "filmmaking", "any": ["filmmaking", "cinematograph", "film technique", "film editing", "film crew", "film production"]},
 "Name a theater term": {"h": "theatre", "any": ["theatre", "theater", "stagecraft"]},
 "Name a horror movie": {"h": "horror film", "any": ["horror"]},
-"Name a TV sitcom": {"h": "sitcom", "any": ["sitcom", "comedy television", "television comedy", "comedy series"]},
+"Name a TV sitcom": {"h": "sitcom", "any": ["sitcom"]},
 "Name a classic novel": {"h": "novel", "any": ["novel", "book by"]},
 "Name a fairy tale or nursery rhyme": {"h": "fairy tale nursery rhyme", "any": ["fairy tale", "nursery rhyme", "folk tale", "folktale", "children's song"]},
 "Name a band": {"h": "band", "any": ["band", "music group", "pop group", "musical group"]},
@@ -26449,6 +29373,66 @@ Object.assign(WEB,{"Name an anime or manga term": {"h": "anime", "any": ["anime"
 "Name a rowing boat class, race, or place to row": {"h": "rowing regatta", "any": ["rowing", "regatta", "boat race", "scull"]},
 "Name a photography term": {"h": "photography", "any": ["photograph", "camera"]},
 "Name a computer or coding term": {"h": "computing", "any": ["computing", "computer", "software", "programming"]}});
+/* The first December batch had no web check, so anything off its list was turned down. Now it gets one. */
+Object.assign(WEB,{"Name something that has a shell": {"h": "shell", "any": ["shell", "turtle", "tortoise", "mollus"]},
+"Name something with teeth that isn't an animal": {"h": "teeth", "any": ["teeth", "tooth", "serrat", "fang"]},
+"Name something with a tail that isn't an animal": {"h": "tail", "any": ["tail"]},
+"Name something that has keys": {"h": "keys", "any": ["key"]},
+"Name something you can fold": {"h": "fold", "any": ["fold", "collaps"]},
+"Name something with wheels that isn't a car": {"h": "wheels", "any": ["wheel", "vehicle", "cart", "bicycle", "train"]},
+"Name something that glows or gives off its own light": {"h": "glows", "any": ["glow", "luminous", "light", "luminesc", "incandesc", "flame", "lamp", "fire"]},
+"Name an animal that can fly but isn't a bird": {"h": "animal", "any": ["flying", "flight", "fly ", "gliding", "glide", "winged", "wings", "moth", "butterfl", "insect"]},
+"Name an animal with stripes or spots": {"h": "animal with stripes", "any": ["strip", "spot"]},
+"Name a nocturnal animal": {"h": "nocturnal animal", "any": ["nocturnal", "active at night"]},
+"Name something you'd find in a junk drawer": {"h": "junk drawer", "any": ["household", "tool", "stationery", "small", "office", "hardware"]},
+"Name something in a first aid kit": {"h": "first aid kit", "any": ["first aid", "medical", "wound", "bandage", "medication", "antiseptic", "pain"]},
+"Name a sound an animal makes": {"wikt": true, "any": ["sound", "cry of", "call of", "noise", "vocaliz"]},
+"Name a word that sounds like what it means": {"wikt": true, "any": ["sound", "noise", "onomatop", "imitat"]},
+"Name something that comes in pairs": {"h": "comes in pairs", "any": ["pair", "two "]},
+"Name something that bounces": {"h": "bounces", "any": ["bounc", "rebound", "elastic", "spring", "jump"]},
+"Name something that melts": {"h": "melts", "any": ["melt", "wax", "frozen", "ice "]},
+"Name something with a screen": {"h": "screen", "any": ["screen", "display", "monitor"]},
+"Name something you'd hang on a Christmas tree": {"h": "Christmas tree", "any": ["christmas", "ornament"]},
+"Name a pizza topping": {"h": "pizza topping", "any": ["pizza", "cheese", "vegetable", "sausage", "meat", "herb", "sauce", "mushroom", "pepper", "fruit"]},
+"Name a food you'd find at a fair or carnival": {"h": "food you'd find at a fair", "any": ["fair", "carnival", "fried", "festival", "street food", "snack"]},
+"Name a cocktail": {"h": "cocktail", "any": ["cocktail", "mixed drink"]},
+"Name a Japanese food": {"h": "Japanese food", "any": ["japan"]},
+"Name a Mexican food": {"h": "Mexican food", "any": ["mexic"]},
+"Name a famous fictional detective": {"h": "famous fictional detective", "any": ["detective", "investigator", "sleuth", "mystery"]},
+"Name a famous dog from a book, movie, or show": {"h": "famous dog from a book, movie,", "any": ["dog", "canine"]},
+"Name a superhero or supervillain": {"h": "superhero", "any": ["superhero", "supervillain", "marvel comics", "dc comics", "comic book"]},
+"Name something you'd find in a hospital": {"h": "hospital", "any": ["hospital", "medical", "patient", "surg", "clinic"]},
+"Name a piece of playground equipment": {"h": "piece of playground equipment", "any": ["playground"]},
+"Name a circus act or performer": {"h": "circus act", "any": ["circus", "acrobat"]},
+"Name something that is yellow": {"h": "yellow", "any": ["yellow"]},
+"Name a famous ship (real or fictional)": {"h": "famous ship (real", "any": ["ship", "vessel", "spacecraft", "starship", "submarine"]},
+"Name something that has needles": {"h": "needles", "any": ["needle", "spine", "quill", "conifer"]},
+"Name a word that reads the same backward": {"pal": true, "wikt": true, "any": [""]}});
+/* Specialist sites for prompts where fans know far more than Wikipedia does */
+Object.entries({"Name an anime series": ["anilistAnime"],
+"Name an anime or manga character": ["anilistChar", "hero:anime|manga", "villains:anime|manga"],
+"Name a Pokémon": ["pokeapi"],
+"Name a K-pop group": ["kpop"],
+"Name a band": ["musicbrainz"],
+"Name a TV sitcom": ["tvmaze"],
+"Name a classic novel": ["openlibrary"],
+"Name an internet or Gen Z slang term": ["urban"],
+"Name a texting abbreviation": ["urban"],
+"Name a Harry Potter character": ["harrypotter:individual|males$|females$"],
+"Name something in Minecraft (a block, item, or mob)": ["minecraft:."],
+"Name a video game character": ["hero:video game|mario", "villains:video game|mario"],
+"Name a cartoon character": ["hero:cartoon|animated", "villains:cartoon|animated"],
+"Name a fictional villain": ["villains:villain"],
+"Name a superhero or supervillain": ["hero:superhero|marvel|dc ", "villains:supervillain|marvel|dc "],
+"Name a famous fictional detective": ["hero:detective"],
+"Name a bird": ["inat:Aves"],
+"Name a fish": ["inat:Actinopterygii"],
+"Name a type of shark": ["inat:Animalia"],
+"Name an insect": ["inat:Insecta"],
+"Name a mammal": ["inat:Mammalia"],
+"Name a reptile": ["inat:Reptilia"],
+"Name a mushroom": ["inat:Fungi"],
+"Name a type of flower": ["inat:Plantae"]}).forEach(([q,x])=>{WEB[q]=Object.assign(WEB[q]||{h:"",any:["\u0000"]},{x});});
 // letter versions use the same web check as their category
 PROMPTS.forEach(p=>{if(p.baseIdx!==undefined&&WEB[PROMPTS[p.baseIdx].q]) WEB[p.q]=WEB[PROMPTS[p.baseIdx].q];});
 const WEB_CACHE={};
@@ -26539,6 +29523,90 @@ const SOURCES={
     return (re.test(en)||words.some(w=>new RegExp("from "+w,"i").test(en)))?{ok:true,name:raw.trim(),def:"Its English entry traces it to "+spec.lang+"."}:{ok:false};
   }
 };
+/* Fan sites and databases. Each returns {ok,name,tier,src,def,same} or {ok:false}. "same" means the
+   player's answer is just another name for the match (Dio for Dio Brando), so no "Did you mean" is needed. */
+const FANSITE={hero:["hero.fandom.com","Heroes Wiki"],villains:["villains.fandom.com","Villains Wiki"],harrypotter:["harrypotter.fandom.com","Harry Potter Wiki"],minecraft:["minecraft.wiki","Minecraft Wiki"]};
+const FANNAME={anilistAnime:"AniList",anilistChar:"AniList",pokeapi:"Pok\u00e9API",kpop:"iTunes",musicbrainz:"MusicBrainz",tvmaze:"TVmaze",openlibrary:"Open Library",urban:"Urban Dictionary",inat:"iNaturalist"};
+function fanLabel(x){const [a]=x.split(":"); return FANSITE[a]?FANSITE[a][1]:FANNAME[a];}
+function siteList(p){const spec=WEB[p.q]||{}; const l=[...new Set([...(spec.x||[]).map(fanLabel),"Wikipedia","other sites"])]; return l.slice(0,-1).join(", ")+(l.length>2?",":"")+" and "+l[l.length-1];}
+// 2: same name (or a full first/last name), 1: likely typo, 0: no match
+function nameMatch(raw,names,whole){
+  const k=key(raw,[]); if(k.length<2) return 0; let typo=0;
+  for(const n of names){ if(!n) continue; const nk=key(n,[]); if(!nk) continue;
+    if(nk===k||nk===k+"s"||k===nk+"s") return 2;
+    if(!whole&&k.length>=2&&fold(n).split(/[^a-z0-9']+/).some(t=>compact(t)===k)) return 2;
+    const lim=Math.min(2,allow(nk.length)); if(lim&&lev(nk,k,lim)<=lim) typo=1;
+  }
+  return typo;
+}
+const tierBy=(n,a,b,c)=>n>=a?2:n>=b?3:n>=c?4:5;
+async function anilist(raw,body){
+  const r=await fetch("https://graphql.anilist.co",{method:"POST",signal:withTimeout(4000),headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({query:"query($s:String){Page(perPage:8){"+body+"}}",variables:{s:raw}})});
+  if(!r.ok) throw new Error(r.status); return (await r.json()).data.Page;
+}
+function pickBest(raw,list,names,pop,whole){let best=null; for(const x of list){const m=nameMatch(raw,names(x),whole); if(m&&(!best||m>best.m||(m===best.m&&pop(x)>pop(best.x)))) best={m,x};} return best;}
+const FAN={
+  async anilistAnime(raw){
+    const d=await anilist(raw,"media(search:$s,type:ANIME,isAdult:false){title{romaji english}synonyms popularity}");
+    const b=pickBest(raw,d.media||[],x=>[x.title.english,x.title.romaji,...(x.synonyms||[]),...[x.title.english,x.title.romaji].filter(Boolean).map(t=>t.split(/[:\-] /)[0])],x=>x.popularity,true); if(!b) return {ok:false};
+    const n=b.x.popularity; return {ok:true,same:b.m===2,name:b.x.title.english||b.x.title.romaji,tier:tierBy(n,300000,120000,30000),src:"AniList; "+n.toLocaleString("en-US")+" fans have it on their list"};
+  },
+  async anilistChar(raw){
+    const d=await anilist(raw,"characters(search:$s){name{full alternative}favourites media(perPage:1,sort:POPULARITY_DESC){nodes{title{romaji english}isAdult}}}");
+    const b=pickBest(raw,(d.characters||[]).filter(c=>c.favourites>=15&&!((c.media.nodes[0]||{}).isAdult)),x=>[x.name.full,...(x.name.alternative||[])],x=>x.favourites); if(!b) return {ok:false};
+    const n=b.x.favourites, t=((b.x.media.nodes[0]||{}).title)||{}, show=t.english||t.romaji;
+    return {ok:true,same:b.m===2,name:b.x.name.full,tier:tierBy(n,20000,8000,1500),def:show?"From "+show+".":"",src:"AniList; "+n.toLocaleString("en-US")+" fans picked this character as a favorite"};
+  },
+  async pokeapi(raw){
+    if(!FAN.dex) FAN.dex=getJSON("https://pokeapi.co/api/v2/pokemon-species?limit=2000",5000).then(d=>d.results.map(x=>x.name)).catch(e=>{FAN.dex=null; throw e;});
+    const b=pickBest(raw,await FAN.dex,x=>[x.replace(/-/g," ")],()=>0,true); if(!b) return {ok:false};
+    return {ok:true,same:b.m===2,name:b.x.split("-").map(w=>w[0].toUpperCase()+w.slice(1)).join(" "),tier:4,src:"Pok\u00e9API"};
+  },
+  async kpop(raw){
+    const d=await getJSON("https://itunes.apple.com/search?entity=musicArtist&limit=8&term="+enc(raw),4000);
+    const b=pickBest(raw,(d.results||[]).filter(x=>/k-pop|korean/i.test(x.primaryGenreName||"")),x=>[x.artistName],()=>0,true);
+    return b?{ok:true,same:b.m===2,name:b.x.artistName,tier:4,src:"iTunes, which files them under K-Pop"}:{ok:false};
+  },
+  async musicbrainz(raw){
+    const d=await getJSON("https://musicbrainz.org/ws/2/artist?fmt=json&limit=5&query="+enc('artist:"'+raw.replace(/["\\]/g," ")+'" AND type:group'),5000);
+    const b=pickBest(raw,(d.artists||[]).filter(x=>x.type==="Group"&&x.score>=85),x=>[x.name,...(x.aliases||[]).map(a=>a.name)],x=>(x.tags||[]).length,true);
+    return b?{ok:true,same:b.m===2,name:b.x.name,tier:(b.x.tags||[]).length>=8?4:5,def:b.x.disambiguation?b.x.disambiguation.replace(/^./,c=>c.toUpperCase())+".":"",src:"MusicBrainz"}:{ok:false};
+  },
+  async tvmaze(raw){
+    const d=await getJSON("https://api.tvmaze.com/search/shows?q="+enc(raw),4000);
+    const b=pickBest(raw,d.map(x=>x.show).filter(s=>(s.genres||[]).includes("Comedy")&&/Scripted|Animation/.test(s.type)),x=>[x.name],x=>x.weight,true);
+    return b?{ok:true,same:b.m===2,name:b.x.name,tier:b.x.weight>=95?3:b.x.weight>=70?4:5,def:b.x.premiered?"Premiered in "+b.x.premiered.slice(0,4)+".":"",src:"TVmaze"}:{ok:false};
+  },
+  async openlibrary(raw){
+    const d=await getJSON("https://openlibrary.org/search.json?limit=6&fields=title,author_name,edition_count,first_publish_year&q="+enc('title:"'+raw.replace(/["\\]/g," ")+'"'),4500);
+    const b=pickBest(raw,(d.docs||[]).filter(x=>x.edition_count>=12&&x.first_publish_year&&x.first_publish_year<1990),x=>[x.title],x=>x.edition_count,true);
+    return b?{ok:true,same:b.m===2,name:b.x.title,tier:b.x.edition_count>=400?3:b.x.edition_count>=80?4:5,def:(b.x.author_name?"By "+b.x.author_name[0]+", ":"First published ")+b.x.first_publish_year+".",src:"Open Library; "+b.x.edition_count+" editions"}:{ok:false};
+  },
+  async urban(raw){   // only whether people define it there: its definitions are never shown
+    const [d,f]=await Promise.all([getJSON("https://api.urbandictionary.com/v0/define?term="+enc(raw),4000),getJSON("https://api.datamuse.com/words?sp="+enc(raw.toLowerCase())+"&md=f&max=1",3500).catch(()=>[])]);
+    const n=(d.list||[]).filter(x=>key(x.word,[])===key(raw,[])).length;
+    const freq=f[0]&&key(f[0].word,[])===key(raw,[])?parseFloat(((f[0].tags||[]).find(t=>t.startsWith("f:"))||"f:0").slice(2)):0;
+    return n>=4&&freq<3?{ok:true,same:true,name:raw.trim(),tier:n>=8?4:5,src:"Urban Dictionary, with several definitions"}:{ok:false};   // everyday words are on there too, so they don't count
+  },
+  async inat(raw,group){
+    const d=await getJSON("https://api.inaturalist.org/v1/taxa?per_page=8&q="+enc(raw),4500);
+    const k=key(raw,[]);
+    const b=pickBest(raw,(d.results||[]).filter(x=>x.iconic_taxon_name===group&&(group!=="Animalia"||/shark/i.test(x.preferred_common_name||""))),
+      x=>[x.preferred_common_name,x.matched_term,(x.preferred_common_name||"").replace(/ sharks?$/i,"")],x=>x.observations_count,true)
+      ||(x=>x&&{m:2,x})((d.results||[]).find(x=>x.iconic_taxon_name===group&&group!=="Animalia"&&[k,k+"s"].includes(key((x.preferred_common_name||"").split(" ").pop(),[]))));
+    if(!b) return {ok:false}; const n=b.x.observations_count||0;
+    return {ok:true,same:b.m===2,name:b.x.preferred_common_name||b.x.matched_term,tier:tierBy(n,150000,20000,1500),def:b.x.name?"Scientific name "+b.x.name+".":"",src:"iNaturalist; people have logged "+n.toLocaleString("en-US")+" sightings"};
+  },
+  async fandom(raw,site,re){
+    const d=await getJSON("https://"+FANSITE[site][0]+"/api.php?action=query&format=json&origin=*&generator=prefixsearch&gpslimit=8&redirects=1&prop=info|categories&cllimit=500&gpssearch="+enc(raw),4500);
+    const test=new RegExp(re,"i"), mc=site==="minecraft";
+    const list=Object.values((d.query&&d.query.pages)||{}).filter(x=>!x.title.includes("/")&&(mc?x.length>2500&&!/edition|minecraft|tutorial|update|version|^\d/i.test(x.title):(x.categories||[]).some(c=>test.test(c.title.slice(9)))));
+    const b=pickBest(raw,list,x=>[x.title.replace(/\s*\(.*?\)\s*/g," ").trim()],x=>x.length,mc);
+    return b?{ok:true,same:b.m===2,name:b.x.title.replace(/\s*\(.*?\)\s*/g," ").trim(),tier:b.x.length>=60000?3:b.x.length>=12000?4:5,def:(m=>m&&!mc?"From "+m[1]+".":"")(b.x.title.match(/\((.*?)\)/)),src:"the "+FANSITE[site][1]}:{ok:false};
+  }
+};
+async function fanSource(x,raw){const i=x.indexOf(":"), a=i<0?x:x.slice(0,i), arg=i<0?"":x.slice(i+1); return FANSITE[a]?FAN.fandom(raw,a,arg):FAN[a](raw,arg);}
+
 /* Returns {entry} (an answer object with tier, name, def, web:true), {reject:"reason"}, or {offline:true}. */
 /* Likely intended spellings for a typo, from Wikipedia's "did you mean" and Datamuse's spell matcher */
 async function spellings(raw,spec){
@@ -26552,17 +29620,18 @@ async function spellings(raw,spec){
     getJSON("https://api.datamuse.com/words?sl="+enc(raw.toLowerCase())+"&max=3",4000).then(l=>l.forEach(w=>out.add(w.word))).catch(()=>{})
   ];
   await Promise.all(tasks);
-  return [...out].filter(w=>{const wk=key(w,[]); return wk&&wk!==k&&lev(wk,k,Math.max(3,Math.ceil(k.length*.45)))<=Math.max(3,Math.ceil(k.length*.45));}).slice(0,4);
+  return [...out].filter(w=>{const wk=key(w,[]); return wk&&wk!==k&&lev(wk,k,Math.max(2,Math.ceil(k.length*.34)))<=Math.max(2,Math.ceil(k.length*.34));}).slice(0,4);
 }
 async function webCheck(p, raw){
   const first=await webCheckOne(p,raw);
   if(first.entry||first.offline||!WEB[p.q]||WEB[p.q].suffix&&/end in/.test(first.reject||"")) return first;
+  if((WEB[p.q].x||[]).includes("urban")) return first;
   const cands=await spellings(raw,WEB[p.q]);
   if(!cands.length) return first;
   const tries=await Promise.all(cands.map(c=>webCheckOne(p,c).catch(()=>({offline:true}))));
   let i=tries.findIndex((t,j)=>t.entry&&(!p.rule||fitsRule(p,cands[j])||entryFitsRule(p,t.entry)));
   if(i<0) i=tries.findIndex(t=>t.entry);
-  if(i>=0){const e=Object.assign({},tries[i].entry); if(key(e.name,p.s)===key(raw,p.s)) e.name=cands[i]; return {entry:e};}
+  if(i>=0){const e=Object.assign({},tries[i].entry,{same:false}); if(key(e.name,p.s)===key(raw,p.s)) e.name=cands[i]; return {entry:e};}
   return first;
 }
 async function webCheckOne(p, raw){
@@ -26570,9 +29639,11 @@ async function webCheckOne(p, raw){
   const ck=p.id+"|"+key(raw,p.s); if(WEB_CACHE[ck]) return WEB_CACHE[ck];
   if(spec.suffix && !key(raw,[]).endsWith(spec.suffix)) return {reject:"That doesn't end in -"+spec.suffix+"."};
   if(spec.h && key(raw,[])===key(spec.h,[])) return {reject:"That's the category itself."};
+  if(spec.pal){const k=key(raw,[]); if(k.length<2||k!==[...k].reverse().join("")) return {reject:"That doesn't read the same backward."};}
   let names;
   if(spec.syn) names=["synonyms"]; else if(spec.ety) names=["etymology"]; else if(spec.wikt) names=["wiktionary","wordnet"];
   else names=["wikipedia","wikidata","wiktionary","wordnet","conceptnet"];
+  const extra=spec.x||[];
   let out;
   if(spec.syn){
     try{
@@ -26589,15 +29660,19 @@ async function webCheckOne(p, raw){
     }catch(e){out={offline:true};}
   } else {
     const LABEL={wikipedia:"Wikipedia",wikidata:"Wikidata",wiktionary:"Wiktionary",wordnet:"WordNet",conceptnet:"ConceptNet",etymology:"Wiktionary"};
-    const jobs=names.map(n=>SOURCES[n](p,raw,spec)), all=Promise.allSettled(jobs);
-    // a Wikipedia yes settles it, so don't wait for the slower sites
-    const results=names[0]==="wikipedia"?await jobs[0].then(v=>v.ok?[{status:"fulfilled",value:v}]:all,()=>all):await all;
+    // fan sites and databases first: they know the niche answers, and how popular each one is
+    const fans=extra.map(x=>fanSource(x,raw)), base=names.map(n=>SOURCES[n](p,raw,spec)), all=Promise.allSettled(base);
+    const firstYes=jobs=>new Promise(done=>{let n=jobs.length; if(!n) done(null); jobs.forEach(j=>j.then(v=>{if(v.ok) done(v);},()=>{}).then(()=>{if(!--n) done(null);}));});
+    const fan=firstYes(fans), wikiFirst=names[0]==="wikipedia"?base[0].then(v=>v.ok,()=>false):Promise.resolve(false);
+    const quick=await Promise.race([fan.then(v=>v||wikiFirst.then(ok=>ok?null:all.then(()=>null))),wikiFirst.then(ok=>ok?new Promise(r=>setTimeout(()=>r(null),fans.length?900:0)):new Promise(()=>{}))]);
+    if(quick){ const en={tier:quick.tier,name:quick.name,def:quick.def||"",web:true,same:!!quick.same,src:"confirmed by "+quick.src}; WEB_CACHE[ck]={entry:en}; return WEB_CACHE[ck]; }
+    const results=await wikiFirst?[{status:"fulfilled",value:await base[0]}]:await all;
     const okNames=[], hits=[]; let failed=0;
     results.forEach((r,i)=>{if(r.status==="rejected") failed++; else if(r.value.ok){okNames.push(LABEL[names[i]]); hits.push([names[i],r.value]);}});
     if(!hits.length){
       const srcs=[...new Set(names.map(n=>LABEL[n]))];
       const list=srcs.length>1?srcs.slice(0,-1).join(", ")+", and "+srcs[srcs.length-1]:srcs[0];
-      out = failed===names.length ? {offline:true} : {reject: spec.ety ? "Wiktionary doesn't trace it to "+spec.lang+"." : "We checked "+list+", and "+(srcs.length>1?"none of them":"it doesn't")+" back it up."};
+      out = failed===names.length&&!extra.length ? {offline:true} : {reject: spec.ety ? "Wiktionary doesn't trace it to "+spec.lang+"." : "We checked "+[...new Set([...extra.map(fanLabel),...srcs])].join(", ")+", and couldn't confirm it."};
     } else {
       const wiki=hits.find(h=>h[0]==="wikipedia"), wd=hits.find(h=>h[0]==="wikidata");
       const main=(wiki||wd||hits[0])[1];
@@ -26639,7 +29714,7 @@ async function judgeRaw(p, raw){
   if(WEB[p.q]){
     const res=await webCheck(p,raw);
     if(res.entry){
-      if(key(res.entry.name,p.s)===key(raw,p.s)) return {kind:"exact",entry:res.entry};
+      if(res.entry.same||key(res.entry.name,p.s)===key(raw,p.s)) return {kind:"exact",entry:res.entry};
       if(hit&&hit.entry.tier>0) return {kind:"confirm",entry:hit.entry};
       return {kind:"confirm",entry:res.entry};
     }
@@ -26651,7 +29726,7 @@ async function judgeRaw(p, raw){
   return {kind:"reject",why:"That isn't on our list for this prompt."};
 }
 let checking=false;
-function checkingUI(on,raw,running){if(on) SFX.checking(); checking=on; $("ansInput").disabled=on; fb(on?(running?"Checking":"Clock paused. Checking")+" Wikipedia, Wikidata, Wiktionary, WordNet, and ConceptNet for "+raw+"...":"","");}
+function checkingUI(on,raw,running){if(on) SFX.checking(); checking=on; $("ansInput").disabled=on; fb(on?(running?"Checking":"Clock paused. Checking")+" "+siteList(PROMPTS[G.set[G.qi]])+" for "+raw+"...":"","");}
 function secondTry(msg,entry,raw){
   if(!G.tries){
     SFX.wrong();
